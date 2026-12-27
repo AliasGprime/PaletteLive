@@ -1,0 +1,56 @@
+name: Publication
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Vérifier que l'étiquette correspond à la version
+        run: |
+          version=$(grep '^versionName=' version.properties | cut -d= -f2)
+          test "v$version" = "$GITHUB_REF_NAME"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Tests et lint
+        run: ./gradlew testDebugUnitTest lintDebug --console=plain
+
+      - name: Compiler l'APK signé
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          export SIGNING_STORE_FILE="$RUNNER_TEMP/palettelive.jks"
+          echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > "$SIGNING_STORE_FILE"
+          ./gradlew assembleRelease --console=plain --no-configuration-cache
+          rm -f "$SIGNING_STORE_FILE"
+          cp app/build/outputs/apk/release/app-release.apk "PaletteLive-$VERSION.apk"
+
+      - name: Vérifier la signature
+        run: |
+          outils=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$outils/apksigner" verify --print-certs "PaletteLive-$VERSION.apk"
+          sha256sum "PaletteLive-$VERSION.apk" > "PaletteLive-$VERSION.apk.sha256"
+
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="docs/versions/$VERSION.md"
+          test -f "$notes"
+          gh release create "$GITHUB_REF_NAME" "PaletteLive-$VERSION.apk" "PaletteLive-$VERSION.apk.sha256" \
+            --title "PaletteLive $VERSION" --notes-file "$notes"

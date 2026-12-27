@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Seul endroit où le nom affiché de l'application est défini. -->
+<resources>
+    <string name="app_name" translatable="false">PaletteLive</string>
+</resources>

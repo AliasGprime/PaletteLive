@@ -1,0 +1,46 @@
+# Décisions
+
+## Produit
+
+- **Nom** : défini à un seul endroit, `app/src/main/res/values/app_name.xml`.
+- **Onglets** : chaque version n'affiche que les onglets qui fonctionnent. Aucun écran « à venir ».
+- **Alertes désactivées au départ** : on les propose sur l'accueil, et la permission n'est demandée qu'à ce moment.
+- **Mode sans score** : masque aussi le classement, la fiche et les statistiques, qui trahissent le résultat.
+- **Séries** : hors séries, le tableau de l'API est une projection et porte le titre
+  « Si les séries commençaient aujourd'hui ».
+
+## Technique
+
+- **Une seule application, un module.** Injection à la main (`AppContainer`) : rien ne justifie une bibliothèque.
+- **Cache** : les modèles de l'application sont enregistrés en JSON dans Room, une ligne par ressource, avec la date
+  de lecture. Des tables par statistique n'apporteraient rien : aucun écran n'interroge les données par champ.
+- **Cadence** : toutes les relectures automatiques de l'API de la LNH passent par un même régulateur (`Pacer`), qui en
+  laisse passer une aux 20 secondes. Seuls un premier affichage et un geste « tirer pour actualiser » y échappent.
+- **Source du direct** : le fil `play-by-play` seul. Il est apparu aussi vite que les autres points d'accès et
+  contient tout ce qu'il faut pour les alertes.
+- **Reconnaître un but** : par son numéro d'événement, puis par équipe, période et heure à 15 secondes près, car
+  l'API renumérote et corrige. Un but sans marqueur dont le pointage n'a pas bougé est une ébauche : on attend.
+- **SDK** : minimum 26, cible 37, compilation 37.2 (exigée par les bibliothèques stables actuelles).
+
+## Règles Android qui ont orienté le suivi en direct
+
+- Un service `dataSync` est limité à 6 heures par jour : un match à plusieurs prolongations, après un autre usage,
+  pourrait le dépasser. Le suivi utilise le type `specialUse`, sans limite et permis au redémarrage.
+- Démarrer un service depuis l'arrière-plan est permis à la réception d'une alarme exacte. L'application emploie
+  `USE_EXACT_ALARM` (Android 13 et plus) et `SCHEDULE_EXACT_ALARM` avant.
+
+## Validation des développeurs Android (vérifié le 26 décembre 2026)
+
+Google exige que les applications soient liées à un développeur vérifié au Brésil, en Indonésie, à Singapour et en
+Thaïlande depuis le 30 septembre 2026. L'extension mondiale est annoncée pour 2027, sans date propre au Canada.
+
+**Rien à faire au Canada aujourd'hui.** Quand la règle s'y appliquera, trois options : un compte gratuit à diffusion
+limitée (50 appareils au plus), le réglage avancé du téléphone (une seule fois, avec 24 heures d'attente), ou
+l'installation par câble. Source : <https://developer.android.com/developer-verification>.
+
+## Marques et licences
+
+- Icône originale : une palette de bâton et une rondelle, sans allusion à un logo d'équipe.
+- Police Barlow Condensed, licence SIL OFL 1.1 (`docs/licences/`).
+- Les captures du README sont prises avec « Logos et photos » désactivé.
+- Les réponses enregistrées pour les tests contiennent des adresses d'images, jamais les images.

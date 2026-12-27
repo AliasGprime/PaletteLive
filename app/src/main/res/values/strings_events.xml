@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Événements du fil -->
+    <string name="ev_goal">But</string>
+    <string name="ev_shot">Tir au but</string>
+    <string name="ev_missed_shot">Tir raté</string>
+    <string name="ev_blocked_shot">Tir bloqué</string>
+    <string name="ev_hit">Mise en échec</string>
+    <string name="ev_faceoff">Mise au jeu gagnée</string>
+    <string name="ev_penalty">Punition</string>
+    <string name="ev_delayed_penalty">Punition à retardement</string>
+    <string name="ev_giveaway">Revirement</string>
+    <string name="ev_takeaway">Revirement provoqué</string>
+    <string name="ev_stoppage">Arrêt du jeu</string>
+    <string name="ev_period_start">Début de la période</string>
+    <string name="ev_period_end">Fin de la période</string>
+    <string name="ev_game_end">Fin du match</string>
+    <string name="ev_shootout_complete">Fin des tirs de barrage</string>
+    <string name="ev_failed_shot">Tentative ratée</string>
+    <string name="ev_other">Événement</string>
+    <string name="ev_penalty_players">%1$s, provoquée par %2$s</string>
+
+    <!-- Raisons d'arrêt -->
+    <string name="st_icing">Dégagement refusé</string>
+    <string name="st_offside">Hors-jeu</string>
+    <string name="st_goalie">Arrêt du gardien</string>
+    <string name="st_frozen">Rondelle immobilisée</string>
+    <string name="st_netting">Rondelle dans le filet protecteur</string>
+    <string name="st_bench">Rondelle au banc</string>
+    <string name="st_crowd">Rondelle dans les gradins</string>
+    <string name="st_tv">Pause publicitaire</string>
+    <string name="st_high_stick">Bâton élevé sur la rondelle</string>
+    <string name="st_hand_pass">Passe avec la main</string>
+    <string name="st_net_off">Filet déplacé</string>
+    <string name="st_timeout">Temps d’arrêt</string>
+    <string name="st_injury">Joueur blessé</string>
+    <string name="st_challenge_offside">Contestation : hors-jeu</string>
+    <string name="st_challenge_interference">Contestation : obstruction contre le gardien</string>
+    <string name="st_challenge">Contestation de l’entraîneur</string>
+    <string name="st_review">Reprise vidéo</string>
+
+    <!-- Punitions -->
+    <string name="pen_abuse">Abus envers un officiel</string>
+    <string name="pen_boarding">Donner de la bande</string>
+    <string name="pen_broken_stick">Jouer avec un bâton brisé</string>
+    <string name="pen_butt_ending">Six-pouces</string>
+    <string name="pen_charging">Assaut</string>
+    <string name="pen_clipping">Mise en échec aux genoux</string>
+    <string name="pen_closing_hand">Fermer la main sur la rondelle</string>
+    <string name="pen_cross_checking">Double-échec</string>
+    <string name="pen_delay">Retarder le match</string>
+    <string name="pen_delay_glass">Rondelle lancée dans les gradins</string>
+    <string name="pen_delay_faceoff">Infraction à la mise au jeu</string>
+    <string name="pen_delay_challenge">Contestation refusée</string>
+    <string name="pen_elbowing">Coup de coude</string>
+    <string name="pen_embellishment">Avoir simulé</string>
+    <string name="pen_fighting">Bagarre</string>
+    <string name="pen_goalie_interference">Obstruction contre le gardien</string>
+    <string name="pen_head_check">Mise en échec illégale à la tête</string>
+    <string name="pen_high_sticking">Bâton élevé</string>
+    <string name="pen_high_sticking_double">Bâton élevé, double mineure</string>
+    <string name="pen_holding">Avoir retenu</string>
+    <string name="pen_holding_stick">Avoir retenu le bâton</string>
+    <string name="pen_hooking">Accrochage</string>
+    <string name="pen_instigator">Instigateur</string>
+    <string name="pen_interference">Obstruction</string>
+    <string name="pen_kneeing">Coup de genou</string>
+    <string name="pen_misconduct">Inconduite</string>
+    <string name="pen_game_misconduct">Inconduite de partie</string>
+    <string name="pen_roughing">Rudesse</string>
+    <string name="pen_slashing">Cinglage</string>
+    <string name="pen_slew_footing">Croc-en-jambe par derrière</string>
+    <string name="pen_spearing">Avoir dardé</string>
+    <string name="pen_too_many">Trop de joueurs sur la glace</string>
+    <string name="pen_tripping">Faire trébucher</string>
+    <string name="pen_unsportsmanlike">Conduite antisportive</string>
+    <string name="pen_checking_behind">Mise en échec par derrière</string>
+    <string name="pen_penalty_shot">Tir de pénalité</string>
+</resources>

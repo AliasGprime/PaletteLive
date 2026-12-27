@@ -1,0 +1,76 @@
+# Sources de données
+
+Chaque source a été appelée pour vrai le 26 décembre 2026, avant l'écriture des écrans. Les réponses
+enregistrées ce jour-là servent aux tests (`app/src/test/resources/fixtures/`). Aucun point d'accès ni
+champ n'est supposé : ce qui n'apparaît pas ici n'est pas utilisé.
+
+Aucune de ces sources n'est un service garanti. Chacune est isolée : si l'une tombe, les autres continuent.
+
+## API publique de la LNH
+
+Base : `https://api-web.nhle.com/v1`. Sans clé, non documentée officiellement. Une ressource inconnue
+répond 404 avec du HTML. Les chemins `now` et `current` répondent par une redirection.
+
+| Chemin | Contenu | Relecture au plus tôt |
+|---|---|---|
+| `/club-schedule-season/{équipe}/now` | calendrier et résultats (89 matchs, dont 5 préparatoires) | 30 min, 3 min près d'un match |
+| `/gamecenter/{id}/play-by-play` | fil du match : score, temps, buts, punitions, tirs | 20 s en direct, 60 s à l'entracte |
+| `/gamecenter/{id}/landing` | trois étoiles, sommaire | 2 min en direct |
+| `/gamecenter/{id}/boxscore` | statistiques des joueurs et gardiens | 2 min en direct |
+| `/gamecenter/{id}/right-rail` | statistiques d'équipe, duels de la saison, officiels | 2 min en direct |
+| `/standings/now` | classement complet | 30 min ou plus |
+| `/roster/{équipe}/current`, `/club-stats/{équipe}/now`, `/prospects/{équipe}` | formation, statistiques, espoirs | 30 min ou plus |
+| `/player/{id}/landing`, `/player/{id}/game-log/now` | fiche et matchs d'un joueur | 30 min ou plus |
+| `/score/{date}` | matchs de la ligue pour une journée | selon les matchs en cours |
+| `/playoff-bracket/{année}` | tableau des séries | 30 min ou plus |
+
+Un match terminé et officiel n'est jamais rechargé.
+
+### Particularités observées
+
+- `gameState` : `FUT`, `PRE`, `LIVE`, `CRIT`, `OVER`, `FINAL`, `OFF`. Reports et annulations sont dans
+  `gameScheduleState` : `OK`, `PPD`, `SUSP`, `CNCL`, `TBD`.
+- `teamAbbrev` est tantôt un texte, tantôt un objet selon le point d'accès.
+- Le fil ne donne que les identifiants des joueurs ; les noms viennent de `rosterSpots` dans la même réponse.
+- `situationCode` : gardien visiteur, patineurs visiteurs, patineurs locaux, gardien local.
+- Tirs de barrage : chaque but réussi est un événement `goal` de la période `SO`, sans changer le pointage.
+- Un but refusé disparaît du fil et un arrêt de jeu apparaît avec un motif comme `chlg-hm-off-side`.
+- **En direct**, un but peut apparaître sans marqueur, disparaître, puis revenir ; les passes arrivent souvent
+  plus tard et l'heure du but peut bouger de quelques secondes. Observé pendant Toronto–Montréal le 26 décembre 2026.
+- Le nombre d'avantages numériques peut brièvement valoir « 0/-1 » ; cette ligne est alors masquée.
+- `playoff-bracket` renvoie une **projection** pendant la saison (séries à 0 victoire) : l'application le dit.
+- La saison 2026-2027 compte 84 matchs. Ce nombre est compté dans le calendrier, pas écrit dans le code.
+
+## Nouvelles (flux RSS)
+
+Seuls le titre, la source, la date et un court extrait fourni par le flux sont affichés. L'article s'ouvre
+sur le site d'origine.
+
+| Source | Adresse |
+|---|---|
+| RDS | `https://www.rds.ca/arc/outboundfeeds/rss/category/hockey/canadiens/?outputType=xml` |
+| La Presse | `https://www.lapresse.ca/sports/hockey/rss` |
+| Radio-Canada | `https://ici.radio-canada.ca/info/rss/sports/hockey` |
+| Le Journal de Montréal | `https://www.journaldemontreal.com/sports/hockey/rss.xml` |
+| Google Actualités (fr-CA) | recherche RSS, lecteur personnel et non commercial |
+| HabsWorld (anglais) | flux du site |
+
+Les dates de RDS sont en temps universel malgré le décalage affiché ; l'application les corrige.
+
+Écartées après essai : TVA Sports (404), Le Devoir section hockey (404), Habs Eyes on the Prize (403),
+The Gazette (page HTML au lieu d'un flux).
+
+## Blessés et transactions (ESPN)
+
+`https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries` et `.../transactions?limit=500`.
+Données de toute la ligue, en anglais, filtrées dans l'application. Les états et parties du corps connus sont
+traduits par des règles fixes ; tout texte non reconnu est affiché tel quel et signalé comme étant en anglais.
+
+## Mises à jour
+
+`https://api.github.com/repos/AliasGprime/PaletteLive/releases/latest`, au plus une fois par jour.
+
+## Images
+
+Les logos et photos ne sont ni dans le dépôt ni dans l'APK. Ils sont chargés à l'affichage depuis les adresses
+fournies par l'API de la LNH, et se désactivent dans les réglages. Un écusson portant le code de l'équipe les remplace.
