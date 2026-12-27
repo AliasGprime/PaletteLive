@@ -30,6 +30,10 @@ import kotlinx.serialization.Serializable
 @Serializable data object StandingsRoute
 @Serializable data object MoreRoute
 @Serializable data object ReliabilityRoute
+@Serializable data object TeamTabRoute
+@Serializable data object NewsRoute
+@Serializable data object SettingsRoute
+@Serializable data class PlayerRoute(val id: Long)
 @Serializable data class GameRoute(val id: Long)
 
 private data class Tab(val route: Any, val type: KClass<*>, @param:StringRes val label: Int, @param:DrawableRes val icon: Int)
@@ -38,6 +42,7 @@ private val TABS = listOf(
     Tab(HomeRoute, HomeRoute::class, R.string.tab_home, R.drawable.ic_tab_home),
     Tab(GamesRoute, GamesRoute::class, R.string.tab_games, R.drawable.ic_tab_games),
     Tab(StandingsRoute, StandingsRoute::class, R.string.tab_standings, R.drawable.ic_tab_standings),
+    Tab(TeamTabRoute, TeamTabRoute::class, R.string.tab_team, R.drawable.ic_tab_team),
     Tab(MoreRoute, MoreRoute::class, R.string.tab_more, R.drawable.ic_tab_more),
 )
 
@@ -80,9 +85,9 @@ fun AppRoot(requestedGame: Long?, onGameOpened: () -> Unit, openWeb: (String) ->
                 )
             },
             bottomBar = {
-                // Quatre ou cinq noms doivent tenir côte à côte : leur agrandissement est plafonné.
+                // Cinq noms doivent tenir côte à côte : leur agrandissement est plafonné.
                 val density = LocalDensity.current
-                val capped = Density(density.density, density.fontScale.coerceAtMost(1.15f))
+                val capped = Density(density.density, density.fontScale.coerceAtMost(1f))
                 CompositionLocalProvider(LocalDensity provides capped) { NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                     for (item in TABS) {
                         NavigationBarItem(
@@ -96,10 +101,14 @@ fun AppRoot(requestedGame: Long?, onGameOpened: () -> Unit, openWeb: (String) ->
             },
         ) { insets ->
             NavHost(nav, startDestination = HomeRoute, Modifier.padding(insets).consumeWindowInsets(insets)) {
-                composable<HomeRoute> { HomeScreen(onAllGames = { nav.toTab(GamesRoute) }) }
+                composable<HomeRoute> { HomeScreen(onAllGames = { nav.toTab(GamesRoute) }, onNews = { navigator.open(NewsRoute) }) }
                 composable<GamesRoute> { GamesScreen() }
                 composable<StandingsRoute> { StandingsScreen() }
-                composable<MoreRoute> { SettingsScreen(alerts = { AlertsPanel() }, simulator = { SimulatorPanel() }) }
+                composable<TeamTabRoute> { TeamScreen() }
+                composable<MoreRoute> { MoreScreen(MORE) }
+                composable<NewsRoute> { NewsScreen() }
+                composable<PlayerRoute> { PlayerScreen(it.toRoute<PlayerRoute>().id) }
+                composable<SettingsRoute> { SettingsScreen(alerts = { AlertsPanel() }, simulator = { SimulatorPanel() }) }
                 composable<ReliabilityRoute> { ReliabilityScreen() }
                 composable<GameRoute> { GameScreen(it.toRoute<GameRoute>().id) }
             }
@@ -107,11 +116,19 @@ fun AppRoot(requestedGame: Long?, onGameOpened: () -> Unit, openWeb: (String) ->
     }
 }
 
+/** Sections de l'onglet Plus : titre, explication et destination. */
+private val MORE = listOf<Triple<Int, Int, Any>>(
+    Triple(R.string.source_news, R.string.news_detail, NewsRoute),
+    Triple(R.string.settings, R.string.settings_detail, SettingsRoute),
+)
+
 @StringRes
 private fun titleOf(tab: Tab?, destination: androidx.navigation.NavDestination?): Int = when {
     tab?.route == HomeRoute || destination == null -> R.string.app_name
-    tab?.route == MoreRoute -> R.string.settings
     tab != null -> tab.label
+    destination.hasRoute(SettingsRoute::class) -> R.string.settings
+    destination.hasRoute(NewsRoute::class) -> R.string.source_news
+    destination.hasRoute(PlayerRoute::class) -> R.string.player
     destination.hasRoute(ReliabilityRoute::class) -> R.string.reliability
     else -> R.string.game
 }
@@ -128,7 +145,7 @@ private fun NavHostController.toTab(route: Any) {
 
 private class AppNavigator(private val nav: NavHostController, private val openWeb: (String) -> Unit) : Navigator {
     override fun game(id: Long) = nav.navigate(GameRoute(id)) { launchSingleTop = true }
-    override fun player(id: Long) = Unit
+    override fun player(id: Long) = nav.navigate(PlayerRoute(id)) { launchSingleTop = true }
     override fun team(abbrev: String) = Unit
     override fun open(route: Any) = nav.navigate(route) { launchSingleTop = true }
     override fun back() { nav.popBackStack() }

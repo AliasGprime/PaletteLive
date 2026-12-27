@@ -2,6 +2,8 @@ package io.github.aliasgprime.palettelive.ui
 
 import android.content.res.Resources
 import io.github.aliasgprime.palettelive.R
+import io.github.aliasgprime.palettelive.logic.Move
+import io.github.aliasgprime.palettelive.logic.MoveKind
 import io.github.aliasgprime.palettelive.model.*
 import java.text.NumberFormat
 import java.time.Instant
@@ -38,6 +40,11 @@ class Labels(private val res: Resources) {
     fun shortDate(iso: String): String = runCatching {
         LocalDate.parse(iso.take(10)).format(DateTimeFormatter.ofPattern("d MMM", locale))
     }.getOrDefault(iso)
+
+    /** Jour d'un instant exprimé en temps universel, dans le fuseau du téléphone. ESPN omet les secondes. */
+    fun shortInstant(iso: String): String = runCatching {
+        java.time.OffsetDateTime.parse(iso).atZoneSameInstant(ZoneId.systemDefault()).toLocalDate().toString()
+    }.getOrDefault(iso).let(::shortDate)
 
     fun month(date: LocalDate): String =
         date.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)).replaceFirstChar { it.titlecase(locale) }
@@ -366,4 +373,113 @@ class Labels(private val res: Resources) {
         "takeaways" -> R.string.stat_takeaways
         else -> null
     }?.let(res::getString)
+
+    // --- Joueurs ---
+
+    fun position(code: String): String = when (code) {
+        "C" -> res.getString(R.string.pos_center)
+        "L", "LW" -> res.getString(R.string.pos_left)
+        "R", "RW" -> res.getString(R.string.pos_right)
+        "F" -> res.getString(R.string.pos_forward)
+        "D" -> res.getString(R.string.pos_defense)
+        "G" -> res.getString(R.string.pos_goalie)
+        else -> code
+    }
+
+    fun gaa(value: Double?): String = value?.let { decimal(it, 2) } ?: "–"
+
+    fun height(cm: Int): String {
+        val inches = Math.round(cm / 2.54).toInt()
+        return res.getString(R.string.height_value, decimal(cm / 100.0, 2), inches / 12, inches % 12)
+    }
+
+    fun weight(kg: Int): String = res.getString(R.string.weight_value, kg, Math.round(kg * 2.20462).toInt())
+
+    fun years(birthDate: String): String? = runCatching {
+        res.getString(R.string.years_old, java.time.Period.between(LocalDate.parse(birthDate), LocalDate.now()).years)
+    }.getOrNull()
+
+    fun decision(code: String?): String = when (code) {
+        "W" -> res.getString(R.string.result_win)
+        "L" -> res.getString(R.string.result_loss)
+        "O" -> res.getString(R.string.result_ot_loss)
+        else -> "–"
+    }
+
+    // --- Blessés et transactions. Un terme inconnu reste tel que la source l'écrit. ---
+
+    fun injuryStatus(status: String): String = when (status) {
+        "Injured Reserve" -> res.getString(R.string.inj_reserve)
+        "Out" -> res.getString(R.string.inj_out)
+        "Day-To-Day" -> res.getString(R.string.inj_day)
+        else -> status
+    }
+
+    fun bodyPart(injury: Injury): String? {
+        val part = injury.bodyPart ?: return null
+        val name = when (part) {
+            "Upper Body" -> R.string.inj_upper
+            "Lower Body" -> R.string.inj_lower
+            "Undisclosed", "Not Specified" -> R.string.inj_undisclosed
+            "Knee" -> R.string.inj_knee
+            "Shoulder" -> R.string.inj_shoulder
+            "Ankle" -> R.string.inj_ankle
+            "Neck" -> R.string.inj_neck
+            "Illness" -> R.string.inj_illness
+            "Finger" -> R.string.inj_finger
+            "Back" -> R.string.inj_back
+            "Hamstring" -> R.string.inj_hamstring
+            "Forearm" -> R.string.inj_forearm
+            "Wrist" -> R.string.inj_wrist
+            "Achilles" -> R.string.inj_achilles
+            "Abdomen" -> R.string.inj_abdomen
+            "Impaired Vision" -> R.string.inj_vision
+            "Jaw" -> R.string.inj_jaw
+            "Hand" -> R.string.inj_hand
+            "Hip" -> R.string.inj_hip
+            "Arm" -> R.string.inj_arm
+            "Pectoral" -> R.string.inj_pectoral
+            "Head" -> R.string.inj_head
+            "Concussion" -> R.string.inj_concussion
+            "Foot" -> R.string.inj_foot
+            "Leg" -> R.string.inj_leg
+            "Groin" -> R.string.inj_groin
+            "Personal" -> R.string.inj_personal
+            else -> null
+        }?.let(res::getString) ?: part
+        return when (injury.side) {
+            "Left" -> res.getString(R.string.inj_side_left, name)
+            "Right" -> res.getString(R.string.inj_side_right, name)
+            else -> name
+        }
+    }
+
+    fun move(kind: MoveKind): String = res.getString(
+        when (kind) {
+            MoveKind.RECALL -> R.string.move_recall
+            MoveKind.EMERGENCY_RECALL -> R.string.move_emergency
+            MoveKind.ASSIGNMENT -> R.string.move_assignment
+            MoveKind.INJURED -> R.string.move_injured
+            MoveKind.LONG_TERM_INJURED -> R.string.move_long_term
+            MoveKind.WAIVERS -> R.string.move_waivers
+            MoveKind.BACK_FROM_INJURY -> R.string.move_back
+            MoveKind.ACTIVATED -> R.string.move_activated
+            MoveKind.EXTENSION -> R.string.move_extension
+            MoveKind.CONTRACT -> R.string.move_contract
+            MoveKind.ENTRY_CONTRACT -> R.string.move_entry
+            MoveKind.CLAIMED -> R.string.move_claimed
+        },
+    )
+
+    /** Ville, ligue ou durée du contrat. */
+    fun moveDetail(move: Move): String? = when {
+        move.years != null -> res.getQuantityString(R.plurals.move_years, move.years, move.years)
+        move.place == null -> null
+        move.league == null -> move.place
+        else -> res.getString(
+            R.string.move_place,
+            move.place,
+            res.getString(if (move.league == "AHL") R.string.league_ahl else R.string.league_echl),
+        )
+    }
 }

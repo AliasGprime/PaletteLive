@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -60,6 +61,7 @@ fun <T> StatTable(
     val resources = LocalResources.current
     val mine = io.github.aliasgprime.palettelive.ui.theme.LocalRink.current.mine
     val rowHeight = 48.dp * scale.coerceAtMost(1.35f)
+    val sortedText = stringResource(R.string.sorted)
     val headStyle = MaterialTheme.typography.labelMedium
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -95,7 +97,10 @@ fun <T> StatTable(
                     val base = Modifier.width(column.width * scale).fillMaxHeight()
                     Box(
                         if (onSort != null) {
-                            base.clickable(role = Role.Button) { onSort(index) }.semantics { contentDescription = name }
+                            base.clickable(role = Role.Button) { onSort(index) }.semantics {
+                                contentDescription = name
+                                if (sorted == index) stateDescription = sortedText
+                            }
                         } else {
                             base.clearAndSetSemantics {}
                         },

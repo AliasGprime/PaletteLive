@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Équipe -->
+    <string name="team_roster">Formation</string>
+    <string name="team_injured">Blessés</string>
+    <string name="team_moves">Transactions</string>
+    <string name="team_prospects">Espoirs</string>
+    <string name="forwards">Attaquants</string>
+    <string name="defensemen">Défenseurs</string>
+    <string name="roster_empty">La formation n’est pas publiée pour le moment.</string>
+    <string name="prospects_empty">Aucun espoir n’est publié pour le moment.</string>
+    <string name="stats_empty">Les statistiques apparaîtront après le premier match de la saison.</string>
+    <string name="leaders">Meneurs</string>
+    <string name="leaders_empty">Aucun meneur pour le moment.</string>
+    <string name="stats_season">Saison %1$s</string>
+    <string name="stats_season_playoffs">Séries éliminatoires %1$s</string>
+    <string name="sort_hint">Touchez un titre de colonne pour trier.</string>
+    <string name="sorted">Trié selon cette colonne</string>
+    <string name="number">nº %1$d</string>
+    <string name="player_a11y">%1$s, %2$s</string>
+    <string name="years_old">%1$d ans</string>
+
+    <!-- Positions -->
+    <string name="pos_center">Centre</string>
+    <string name="pos_left">Ailier gauche</string>
+    <string name="pos_right">Ailier droit</string>
+    <string name="pos_forward">Attaquant</string>
+    <string name="pos_defense">Défenseur</string>
+    <string name="pos_goalie">Gardien</string>
+
+    <!-- Fiche d'un joueur -->
+    <string name="player">Joueur</string>
+    <string name="player_info">Profil</string>
+    <string name="player_born">Naissance</string>
+    <string name="player_height">Taille</string>
+    <string name="player_weight">Poids</string>
+    <string name="player_shoots">Tire</string>
+    <string name="player_catches">Attrape</string>
+    <string name="side_left">De la gauche</string>
+    <string name="side_right">De la droite</string>
+    <string name="player_draft">Repêchage</string>
+    <string name="player_draft_value">%1$d, %2$s tour, %3$s au total (%4$s)</string>
+    <string name="height_value">%1$s m (%2$d pi %3$d po)</string>
+    <string name="weight_value">%1$d kg (%2$d lb)</string>
+    <string name="player_season">Saison %1$s</string>
+    <string name="player_career">Carrière dans la LNH</string>
+    <string name="player_career_playoffs">Carrière en séries</string>
+    <string name="player_no_stats">Aucun match joué dans la LNH.</string>
+    <string name="player_by_season">Saison par saison</string>
+    <string name="player_last_games">Derniers matchs</string>
+    <string name="player_no_games">Aucun match cette saison.</string>
+    <string name="player_chart">Points au fil de la saison</string>
+    <string name="player_chart_goalie">Efficacité au fil de la saison</string>
+    <string name="player_chart_a11y">Graphique des points cumulés : %1$s après %2$d matchs.</string>
+    <string name="player_chart_goalie_a11y">Graphique de l’efficacité cumulée : %1$s après %2$d matchs.</string>
+    <string name="col_season">Saison</string>
+    <string name="col_game">Match</string>
+    <string name="col_dec">DÉC</string>
+    <string name="a11y_dec">Décision</string>
+    <string name="log_home">c. %1$s</string>
+    <string name="log_away">à %1$s</string>
+
+    <!-- Blessés -->
+    <string name="injured_none">Aucun blessé n’est signalé.</string>
+    <string name="injured_line">%1$s · %2$s</string>
+    <string name="injured_return">Retour estimé : %1$s</string>
+    <string name="injured_updated">Mis à jour le %1$s</string>
+    <string name="espn_credit">Source : ESPN. Les renseignements peuvent différer de ceux de l’équipe.</string>
+    <string name="official_site">Voir le site officiel des Canadiens</string>
+    <string name="inj_reserve">Liste des blessés</string>
+    <string name="inj_out">Absent</string>
+    <string name="inj_day">Cas réévalué chaque jour</string>
+    <string name="inj_upper">Haut du corps</string>
+    <string name="inj_lower">Bas du corps</string>
+    <string name="inj_undisclosed">Nature non précisée</string>
+    <string name="inj_knee">Genou</string>
+    <string name="inj_shoulder">Épaule</string>
+    <string name="inj_ankle">Cheville</string>
+    <string name="inj_neck">Cou</string>
+    <string name="inj_illness">Maladie</string>
+    <string name="inj_finger">Doigt</string>
+    <string name="inj_back">Dos</string>
+    <string name="inj_hamstring">Ischio-jambiers</string>
+    <string name="inj_forearm">Avant-bras</string>
+    <string name="inj_wrist">Poignet</string>
+    <string name="inj_achilles">Tendon d’Achille</string>
+    <string name="inj_abdomen">Abdomen</string>
+    <string name="inj_vision">Vision</string>
+    <string name="inj_jaw">Mâchoire</string>
+    <string name="inj_hand">Main</string>
+    <string name="inj_hip">Hanche</string>
+    <string name="inj_arm">Bras</string>
+    <string name="inj_pectoral">Muscle pectoral</string>
+    <string name="inj_head">Tête</string>
+    <string name="inj_concussion">Commotion cérébrale</string>
+    <string name="inj_foot">Pied</string>
+    <string name="inj_leg">Jambe</string>
+    <string name="inj_groin">Aine</string>
+    <string name="inj_personal">Raisons personnelles</string>
+    <string name="inj_side_left">%1$s (côté gauche)</string>
+    <string name="inj_side_right">%1$s (côté droit)</string>
+
+    <!-- Transactions -->
+    <string name="moves_none">Aucune transaction récente des Canadiens.</string>
+    <string name="move_recall">Rappel</string>
+    <string name="move_emergency">Rappel d’urgence</string>
+    <string name="move_assignment">Cession</string>
+    <string name="move_injured">Placement sur la liste des blessés</string>
+    <string name="move_long_term">Placement sur la liste des blessés à long terme</string>
+    <string name="move_waivers">Ballottage</string>
+    <string name="move_back">Retrait de la liste des blessés</string>
+    <string name="move_activated">Retour dans la formation</string>
+    <string name="move_extension">Prolongation de contrat</string>
+    <string name="move_contract">Contrat</string>
+    <string name="move_entry">Contrat d’entrée</string>
+    <string name="move_claimed">Réclamation au ballottage</string>
+    <string name="move_place">%1$s (%2$s)</string>
+    <string name="league_ahl">Ligue américaine</string>
+    <string name="league_echl">ECHL</string>
+    <plurals name="move_years">
+        <item quantity="one">%1$d an</item>
+        <item quantity="other">%1$d ans</item>
+    </plurals>
+    <string name="move_original">%1$s (en anglais)</string>
+
+    <!-- Nouvelles -->
+    <string name="news_none">Aucune nouvelle des Canadiens pour le moment.</string>
+    <string name="news_line">%1$s · il y a %2$s</string>
+    <string name="news_line_english">%1$s · en anglais · il y a %2$s</string>
+    <string name="news_english">En anglais</string>
+    <string name="news_opens">Ouvre l’article sur le site de %1$s</string>
+    <string name="news_detail">Articles récents sur les Canadiens</string>
+    <string name="news_credit">Titres et extraits fournis par les fils des médias. Les articles s’ouvrent sur leur site.</string>
+    <string name="settings_detail">Alertes, mode sans score, apparence, sources et version</string>
+</resources>

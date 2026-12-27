@@ -22,11 +22,13 @@ import io.github.aliasgprime.palettelive.ui.theme.LocalRink
 import kotlinx.coroutines.launch
 
 @Composable
-fun HomeScreen(onAllGames: () -> Unit) {
+fun HomeScreen(onAllGames: () -> Unit, onNews: () -> Unit) {
     val container = LocalContainer.current
     val repository = container.repository
     val schedule = repository.schedule().collect()
     val standings = repository.standings().collect()
+    val news = repository.news().collect()
+    val injuries = repository.injuries().collect()
     val scope = rememberCoroutineScope()
     val now = rememberNow()
     val settings = LocalSettings.current
@@ -36,6 +38,8 @@ fun HomeScreen(onAllGames: () -> Unit) {
     fun reload(force: Boolean) {
         scope.launch { repository.schedule().refresh(force) }
         scope.launch { repository.standings().refresh(force) }
+        scope.launch { repository.news().refresh(force) }
+        scope.launch { repository.injuries().refresh(force) }
     }
 
     RefreshableList(refreshing = schedule.loading && schedule.data != null, onRefresh = { reload(true) }) {
@@ -63,8 +67,34 @@ fun HomeScreen(onAllGames: () -> Unit) {
                     }
                 }
             }
-            item(key = "age") { DataAge(schedule) }
         }
+        // Deux sources accessoires : en panne, leur section l'indique sans bloquer le reste.
+        item(key = "nouvelles") {
+            Column {
+                SectionTitle(stringResource(R.string.source_news), action = stringResource(R.string.see_all), onAction = onNews)
+                SpoilerGate("nouvelles") {
+                    LoadedContent(news, { reload(true) }) { items ->
+                        if (items.isEmpty()) {
+                            Message(stringResource(R.string.news_none))
+                        } else {
+                            Panel {
+                                items.sortedBy { it.english }.take(3).forEachIndexed { index, item ->
+                                    if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    NewsRow(item)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        item(key = "blesses") {
+            Column {
+                SectionTitle(stringResource(R.string.team_injured))
+                LoadedContent(injuries, { reload(true) }) { InjuredPanel(it) }
+            }
+        }
+        item(key = "age") { DataAge(schedule) }
     }
 }
 

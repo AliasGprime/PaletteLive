@@ -37,6 +37,10 @@
 - En mode sans score, les alertes de but sont supprimées : même sans texte, elles révéleraient quelque chose.
 - La simulation porte le numéro du vrai match en négatif et suit exactement le chemin d'un vrai match, sans appel réseau.
 
+- Les transactions arrivent en anglais. Seules les tournures reconnues en entier sont traduites; les autres restent
+  dans leur langue, avec la mention « en anglais ». Aucune traduction devinée.
+- Les nouvelles sont masquées en mode sans score, car leurs titres donnent souvent le résultat.
+
 ## Validation des développeurs Android (vérifié le 26 décembre 2026)
 
 Google exige que les applications soient liées à un développeur vérifié au Brésil, en Indonésie, à Singapour et en

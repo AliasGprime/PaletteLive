@@ -7,6 +7,8 @@
   <img src="docs/captures/match.png" width="24%" alt="Détail d'un match">
   <img src="docs/captures/classement.png" width="24%" alt="Classement de la division, Canadiens en évidence">
   <img src="docs/captures/course.png" width="24%" alt="Course aux séries, thème sombre">
+  <img src="docs/captures/equipe.png" width="24%" alt="Meneurs de l'équipe">
+  <img src="docs/captures/joueur.png" width="24%" alt="Fiche d'un joueur, graphique des points">
 </p>
 
 ## Installer
@@ -24,6 +26,8 @@ Les nouvelles versions s'installent par-dessus l'ancienne, sans perdre vos régl
 - **Accueil** qui s'adapte au moment : compte à rebours, match en direct ou résultat.
 - **Matchs** : calendrier, résultats et détail complet de chaque match.
 - **Classement** : division, quatrième as, association, ligue et course aux séries.
+- **Équipe** : formation, meneurs, statistiques triables, fiches de joueurs, blessés, transactions et espoirs.
+- **Nouvelles** de plusieurs médias, ouvertes sur leur site.
 - **Alertes**, chacune au choix : rappel avant le match, début, but des Canadiens, but de l'adversaire (marqueur, passeurs, score) et résultat final. Un but refusé corrige l'alerte déjà affichée.
 - **Délai anti-divulgâcheur** de 0 à 120 secondes, pour que les alertes ne devancent pas la télé.
 - **Widget** petit ou moyen : prochain match, score en direct ou dernier résultat.
