@@ -29,6 +29,29 @@ fun heroState(games: List<Game>, now: Long): HeroState {
 fun nextGame(games: List<Game>, now: Long): Game? =
     games.filter { it.phase.isAhead && it.startMillis > now - 4 * HOUR }.minByOrNull { it.startMillis }
 
+/** Calendrier séparé pour l'onglet Matchs. */
+data class SplitSchedule(
+    val live: List<Game>,
+    /** Du plus récent au plus ancien. */
+    val past: List<Game>,
+    /** Du prochain au plus lointain. */
+    val upcoming: List<Game>,
+)
+
+/** Un match reporté ou annulé suit sa date. Un match dont l'état n'a pas été rafraîchi depuis 12 heures est passé. */
+fun splitSchedule(games: List<Game>, now: Long): SplitSchedule {
+    val sorted = games.sortedBy { it.startMillis }
+    val (live, others) = sorted.partition { it.phase.isLive && now - it.startMillis < 12 * HOUR }
+    val (past, upcoming) = others.partition {
+        when {
+            it.phase == GamePhase.FINAL || it.phase.isLive -> true
+            it.phase.isAhead -> now - it.startMillis >= 12 * HOUR
+            else -> it.startMillis < now
+        }
+    }
+    return SplitSchedule(live, past.asReversed(), upcoming)
+}
+
 fun upcomingGames(games: List<Game>, now: Long, count: Int): List<Game> =
     games.filter { it.phase.isAhead && it.startMillis > now }.sortedBy { it.startMillis }.take(count)
 

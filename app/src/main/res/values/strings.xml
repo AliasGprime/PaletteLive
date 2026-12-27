@@ -135,6 +135,10 @@
     <string name="filter_all">Tous</string>
     <string name="filter_home">Domicile</string>
     <string name="filter_away">Étranger</string>
+    <string name="games_past">Matchs passés</string>
+    <string name="games_upcoming">Matchs à venir</string>
+    <string name="games_all">Voir les %1$d matchs</string>
+    <string name="games_less">Réduire la liste</string>
     <string name="no_games">Aucun match ne correspond à ce filtre.</string>
 
     <!-- Détail d'un match -->

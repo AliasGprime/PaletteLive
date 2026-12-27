@@ -46,9 +46,6 @@ class Labels(private val res: Resources) {
         java.time.OffsetDateTime.parse(iso).atZoneSameInstant(ZoneId.systemDefault()).toLocalDate().toString()
     }.getOrDefault(iso).let(::shortDate)
 
-    fun month(date: LocalDate): String =
-        date.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)).replaceFirstChar { it.titlecase(locale) }
-
     fun gameDay(game: Game): String = day(zoned(game.startMillis).toLocalDate())
 
     fun gameTime(game: Game): String =

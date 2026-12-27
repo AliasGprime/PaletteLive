@@ -20,6 +20,24 @@ class SeasonLogicTest {
     }
 
     @Test
+    fun scheduleIsSplitAroundToday() {
+        val next = games.first { it.phase.isAhead }
+        val split = splitSchedule(games, next.startMillis - 3_600_000)
+        assertEquals(games.size, split.live.size + split.past.size + split.upcoming.size)
+        assertEquals(next, split.upcoming.first())
+        assertEquals(split.past.sortedByDescending { it.startMillis }, split.past)
+        assertEquals(split.upcoming.sortedBy { it.startMillis }, split.upcoming)
+        assertTrue(split.past.none { it.phase.isAhead })
+        // Un match reporté suit sa date; un état périmé ne reste pas « à venir ».
+        val postponed = next.copy(phase = GamePhase.POSTPONED)
+        assertEquals(listOf(postponed), splitSchedule(listOf(postponed), next.startMillis + 1).past)
+        assertEquals(listOf(postponed), splitSchedule(listOf(postponed), next.startMillis - 1).upcoming)
+        assertEquals(listOf(next), splitSchedule(listOf(next), next.startMillis + 13 * 3_600_000).past)
+        val live = next.copy(phase = GamePhase.LIVE)
+        assertEquals(listOf(live), splitSchedule(listOf(live), next.startMillis + 3_600_000).live)
+    }
+
+    @Test
     fun seasonLengthComesFromSchedule() = assertEquals(84, regularSeasonLength(games))
 
     @Test
