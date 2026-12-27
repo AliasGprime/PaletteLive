@@ -41,7 +41,7 @@ val NEWS_FEEDS = listOf(
     FeedDefinition(
         "Google Actualités",
         "https://news.google.com/rss/search?q=%22Canadiens+de+Montr%C3%A9al%22+when:7d&hl=fr-CA&gl=CA&ceid=CA:fr",
-        dedicated = true,
+        // La recherche ramène aussi des articles sur d'autres équipes : on filtre comme pour les médias généraux.
     ),
     FeedDefinition("HabsWorld", "https://habsworld.net/feed/", dedicated = true, english = true),
 )

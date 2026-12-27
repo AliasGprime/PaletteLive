@@ -71,11 +71,9 @@
 
     <!-- Fiabilité -->
     <string name="reliability">Fiabilité des alertes</string>
-    <string name="reliability_detail">Vérifier les permissions et envoyer une alerte d’essai</string>
     <string name="reliability_intro">Tout doit être en ordre ici pour que les alertes arrivent à temps, même quand le téléphone est en veille.</string>
     <string name="status_ok">En ordre</string>
     <string name="status_problem">À corriger</string>
-    <string name="status_line">%1$s : %2$s</string>
     <string name="check_enabled">Alertes de PaletteLive</string>
     <string name="check_enabled_off">Les alertes sont désactivées dans l’application.</string>
     <string name="check_permission">Notifications</string>

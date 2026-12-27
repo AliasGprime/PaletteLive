@@ -17,7 +17,6 @@
     <string name="sort_hint">Touchez un titre de colonne pour trier.</string>
     <string name="sorted">Trié selon cette colonne</string>
     <string name="number">nº %1$d</string>
-    <string name="player_a11y">%1$s, %2$s</string>
     <string name="years_old">%1$d ans</string>
 
     <!-- Positions -->
@@ -62,7 +61,6 @@
 
     <!-- Blessés -->
     <string name="injured_none">Aucun blessé n’est signalé.</string>
-    <string name="injured_line">%1$s · %2$s</string>
     <string name="injured_return">Retour estimé : %1$s</string>
     <string name="injured_updated">Mis à jour le %1$s</string>
     <string name="espn_credit">Source : ESPN. Les renseignements peuvent différer de ceux de l’équipe.</string>

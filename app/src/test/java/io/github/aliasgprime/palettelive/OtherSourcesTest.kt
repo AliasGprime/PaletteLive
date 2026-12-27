@@ -53,6 +53,8 @@ class OtherSourcesTest {
         assertTrue(NewsFeeds.isAboutCanadiens(item("Verra-t-on davantage Zachary Bolduc?"), listOf("Zachary Bolduc")))
         assertFalse(NewsFeeds.isAboutCanadiens(item("NCAA | Le hockey canadien doit saisir l’occasion"), emptyList()))
         assertFalse(NewsFeeds.isAboutCanadiens(item("La Tchéquie écrase la Norvège"), emptyList()))
+        assertFalse(NewsFeeds.isAboutCanadiens(item("WPG vs MIN | 26/12/2026 | Résumé"), emptyList()))
+        assertTrue("L'agrégateur est filtré", NEWS_FEEDS.none { it.dedicated && "google" in it.url })
     }
 
     @Test

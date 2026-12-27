@@ -7,10 +7,8 @@
     <string name="tab_team">Équipe</string>
     <string name="tab_more">Plus</string>
     <string name="back">Retour</string>
-    <string name="refresh">Actualiser</string>
     <string name="retry">Réessayer</string>
     <string name="see_all">Tout voir</string>
-    <string name="close">Fermer</string>
 
     <!-- État des données -->
     <string name="loading">Chargement…</string>
@@ -40,14 +38,11 @@
     <string name="article_of_plural">des %1$s</string>
     <string name="article_of_singular">du %1$s</string>
     <string name="article_of_elided">de l’%1$s</string>
-    <string name="home_game">À domicile</string>
-    <string name="away_game">À l’étranger</string>
     <string name="time_tbd">Heure à confirmer</string>
     <string name="date_time">%1$s, %2$s</string>
     <string name="today">Aujourd’hui</string>
     <string name="tomorrow">Demain</string>
     <string name="yesterday">Hier</string>
-    <string name="state_upcoming">À venir</string>
     <string name="state_pregame">Échauffement</string>
     <string name="state_live">En cours</string>
     <string name="state_intermission">Entracte</string>
@@ -75,7 +70,6 @@
     <string name="end_of_period">Fin de la période</string>
     <string name="preseason">Match préparatoire</string>
     <string name="playoff_game">Séries, match nº %1$d</string>
-    <string name="playoffs">Séries éliminatoires</string>
     <string name="series_leads">Série : %2$d-%3$d en faveur %1$s</string>
     <string name="series_tied">Série égale %1$d-%2$d</string>
     <string name="series_won">Série remportée %2$d-%3$d par %1$s</string>
@@ -105,7 +99,6 @@
     <string name="season_summary">La saison en bref</string>
     <string name="season_review">Bilan de la saison %1$s</string>
     <string name="rank_division">%1$s de la division %2$s</string>
-    <string name="rank_conference">%1$s de l’association</string>
     <string name="record">Fiche</string>
     <string name="points">Points</string>
     <string name="streak">Séquence</string>
@@ -143,7 +136,6 @@
     <string name="filter_home">Domicile</string>
     <string name="filter_away">Étranger</string>
     <string name="no_games">Aucun match ne correspond à ce filtre.</string>
-    <string name="go_to_today">Aller au prochain match</string>
 
     <!-- Détail d'un match -->
     <string name="game">Match</string>
@@ -174,7 +166,6 @@
     <string name="shootout_scored">Marqué</string>
     <string name="shootout_missed">Raté</string>
     <string name="team_stats">Statistiques d’équipe</string>
-    <string name="player_stats">Statistiques des joueurs</string>
     <string name="goalies">Gardiens</string>
     <string name="skaters">Patineurs</string>
     <string name="season_series">Duels cette saison</string>
