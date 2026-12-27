@@ -209,14 +209,18 @@ class Labels(private val res: Resources) {
 
     fun series(game: Game): String? {
         val s = game.series ?: return null
-        return series(game.home.team.name, s.homeWins, game.away.team.name, s.awayWins, s.needed)
+        return series(game.home.team, s.homeWins, game.away.team, s.awayWins, s.needed)
     }
 
-    fun series(a: String, aWins: Int, b: String, bWins: Int, needed: Int = 4): String = when {
-        aWins == bWins -> res.getString(R.string.series_tied, aWins, bWins)
-        aWins >= needed || bWins >= needed ->
-            res.getString(R.string.series_won, if (aWins > bWins) a else b, maxOf(aWins, bWins), minOf(aWins, bWins))
-        else -> res.getString(R.string.series_leads, if (aWins > bWins) a else b, maxOf(aWins, bWins), minOf(aWins, bWins))
+    fun series(a: Team, aWins: Int, b: Team, bWins: Int, needed: Int = 4): String {
+        val ahead = if (aWins > bWins) a else b
+        val high = maxOf(aWins, bWins)
+        val low = minOf(aWins, bWins)
+        return when {
+            aWins == bWins -> res.getString(R.string.series_tied, aWins, bWins)
+            high >= needed -> res.getString(R.string.series_won, withArticle(ahead.abbrev, ahead.name), high, low)
+            else -> res.getString(R.string.series_leads, ofTeam(ahead.abbrev, ahead.name), high, low)
+        }
     }
 
     fun goalNote(goal: Goal): String? = listOfNotNull(
@@ -259,6 +263,16 @@ class Labels(private val res: Resources) {
         "OT" -> res.getString(R.string.result_ot_loss)
         else -> return "–"
     } + count
+
+    /** Rang d'accès aux séries : « 1er de division », « 2e quatrième as ». */
+    fun seed(code: String): String {
+        val rank = code.lastOrNull()?.digitToIntOrNull() ?: return code
+        return when {
+            code.startsWith("WC") -> res.getString(R.string.seed_wildcard, ordinal(rank))
+            code.startsWith("D") -> res.getString(R.string.seed_division, ordinal(rank))
+            else -> code
+        }
+    }
 
     fun division(name: String): String = when (name) {
         "Atlantic" -> res.getString(R.string.division_atlantic)

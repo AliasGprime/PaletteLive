@@ -21,6 +21,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import io.github.aliasgprime.palettelive.R
+import io.github.aliasgprime.palettelive.model.MY_TEAM
 import io.github.aliasgprime.palettelive.ui.screens.*
 import kotlin.reflect.KClass
 import kotlinx.serialization.Serializable
@@ -34,6 +35,9 @@ import kotlinx.serialization.Serializable
 @Serializable data object NewsRoute
 @Serializable data object SettingsRoute
 @Serializable data class PlayerRoute(val id: Long)
+@Serializable data object TeamsRoute
+@Serializable data object LeagueDayRoute
+@Serializable data class TeamRoute(val abbrev: String)
 @Serializable data class GameRoute(val id: Long)
 
 private data class Tab(val route: Any, val type: KClass<*>, @param:StringRes val label: Int, @param:DrawableRes val icon: Int)
@@ -108,6 +112,9 @@ fun AppRoot(requestedGame: Long?, onGameOpened: () -> Unit, openWeb: (String) ->
                 composable<MoreRoute> { MoreScreen(MORE) }
                 composable<NewsRoute> { NewsScreen() }
                 composable<PlayerRoute> { PlayerScreen(it.toRoute<PlayerRoute>().id) }
+                composable<TeamsRoute> { TeamsScreen(onLeagueDay = { navigator.open(LeagueDayRoute) }) }
+                composable<LeagueDayRoute> { LeagueDayScreen() }
+                composable<TeamRoute> { TeamScreen(it.toRoute<TeamRoute>().abbrev) }
                 composable<SettingsRoute> { SettingsScreen(alerts = { AlertsPanel() }, simulator = { SimulatorPanel() }) }
                 composable<ReliabilityRoute> { ReliabilityScreen() }
                 composable<GameRoute> { GameScreen(it.toRoute<GameRoute>().id) }
@@ -119,6 +126,7 @@ fun AppRoot(requestedGame: Long?, onGameOpened: () -> Unit, openWeb: (String) ->
 /** Sections de l'onglet Plus : titre, explication et destination. */
 private val MORE = listOf<Triple<Int, Int, Any>>(
     Triple(R.string.source_news, R.string.news_detail, NewsRoute),
+    Triple(R.string.other_teams, R.string.other_teams_detail, TeamsRoute),
     Triple(R.string.settings, R.string.settings_detail, SettingsRoute),
 )
 
@@ -127,6 +135,9 @@ private fun titleOf(tab: Tab?, destination: androidx.navigation.NavDestination?)
     tab?.route == HomeRoute || destination == null -> R.string.app_name
     tab != null -> tab.label
     destination.hasRoute(SettingsRoute::class) -> R.string.settings
+    destination.hasRoute(TeamsRoute::class) -> R.string.other_teams
+    destination.hasRoute(LeagueDayRoute::class) -> R.string.league_day
+    destination.hasRoute(TeamRoute::class) -> R.string.tab_team
     destination.hasRoute(NewsRoute::class) -> R.string.source_news
     destination.hasRoute(PlayerRoute::class) -> R.string.player
     destination.hasRoute(ReliabilityRoute::class) -> R.string.reliability
@@ -146,7 +157,7 @@ private fun NavHostController.toTab(route: Any) {
 private class AppNavigator(private val nav: NavHostController, private val openWeb: (String) -> Unit) : Navigator {
     override fun game(id: Long) = nav.navigate(GameRoute(id)) { launchSingleTop = true }
     override fun player(id: Long) = nav.navigate(PlayerRoute(id)) { launchSingleTop = true }
-    override fun team(abbrev: String) = Unit
+    override fun team(abbrev: String) = if (abbrev == MY_TEAM) nav.toTab(TeamTabRoute) else nav.navigate(TeamRoute(abbrev)) { launchSingleTop = true }
     override fun open(route: Any) = nav.navigate(route) { launchSingleTop = true }
     override fun back() { nav.popBackStack() }
     override fun web(url: String) = openWeb(url)

@@ -116,6 +116,3 @@ fun wildcardTables(standings: Standings, team: String = MY_TEAM): List<WildcardT
 /** Série en cours ou la plus récente de l'équipe dans un tableau éliminatoire. */
 fun currentSeries(bracket: Bracket, team: String = MY_TEAM): BracketSeries? =
     bracket.series.filter { it.top?.abbrev == team || it.bottom?.abbrev == team }.maxByOrNull { it.round }
-
-/** Le tableau est une projection tant qu'aucun match éliminatoire n'a été joué. */
-fun isProjection(bracket: Bracket): Boolean = bracket.series.all { it.topWins == 0 && it.bottomWins == 0 }

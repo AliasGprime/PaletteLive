@@ -3,6 +3,7 @@ package io.github.aliasgprime.palettelive.ui.components
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -15,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -125,7 +127,14 @@ fun <T> StatTable(
                     Modifier
                         .height(rowHeight)
                         .background(if (highlight(row)) mine else Color.Transparent)
-                        .then(if (onClick != null) Modifier.clickable { onClick(row) } else Modifier)
+                        // Le nom, à gauche, porte déjà l'action et la description complète pour TalkBack.
+                        .then(
+                            if (onClick != null) {
+                                Modifier.pointerInput(row) { detectTapGestures { onClick(row) } }
+                            } else {
+                                Modifier
+                            },
+                        )
                         .clearAndSetSemantics {},
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

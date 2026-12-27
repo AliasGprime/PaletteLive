@@ -17,7 +17,7 @@ import io.github.aliasgprime.palettelive.ui.*
 import io.github.aliasgprime.palettelive.ui.components.*
 import kotlinx.coroutines.launch
 
-private enum class TeamView { ROSTER, STATS, INJURED, MOVES, PROSPECTS }
+private enum class TeamView { GAMES, ROSTER, STATS, INJURED, MOVES, PROSPECTS }
 
 const val OFFICIAL_SITE = "https://www.nhl.com/fr/canadiens/"
 
@@ -26,9 +26,10 @@ const val OFFICIAL_SITE = "https://www.nhl.com/fr/canadiens/"
 fun TeamScreen(team: String = MY_TEAM) {
     val repository = LocalContainer.current.repository
     val scope = rememberCoroutineScope()
-    var view by rememberSaveable { mutableStateOf(TeamView.ROSTER) }
     val mine = team == MY_TEAM
+    var view by rememberSaveable { mutableStateOf(if (mine) TeamView.ROSTER else TeamView.GAMES) }
     val resource = when (view) {
+        TeamView.GAMES -> repository.schedule(team)
         TeamView.ROSTER -> repository.roster(team)
         TeamView.STATS -> repository.clubStats(team)
         TeamView.INJURED -> repository.injuries()
@@ -39,8 +40,10 @@ fun TeamScreen(team: String = MY_TEAM) {
     val reload: () -> Unit = { scope.launch { resource.refresh(force = true) } }
 
     Column {
+        if (!mine) TeamHeader(team)
         ChoiceRow(
             listOfNotNull(
+                (TeamView.GAMES to stringResource(R.string.team_games)).takeIf { !mine },
                 TeamView.ROSTER to stringResource(R.string.team_roster),
                 TeamView.STATS to stringResource(R.string.tab_stats),
                 (TeamView.INJURED to stringResource(R.string.team_injured)).takeIf { mine },
@@ -51,9 +54,10 @@ fun TeamScreen(team: String = MY_TEAM) {
             { view = it },
             Modifier.padding(horizontal = 16.dp),
         )
-        key(view) {
+        if (view == TeamView.GAMES) GamesScreen(team) else key(view) {
             RefreshableList(refreshing = loaded.loading && loaded.data != null, onRefresh = reload) {
                 when (view) {
+                    TeamView.GAMES -> Unit
                     TeamView.ROSTER -> item(key = "formation") {
                         LoadedContent(repository.roster(team).collect(), reload) { RosterPanels(it, R.string.roster_empty) }
                     }
@@ -74,6 +78,22 @@ fun TeamScreen(team: String = MY_TEAM) {
             }
         }
     }
+}
+
+/** Nom et fiche d'une autre équipe, tirés du classement. */
+@Composable
+private fun TeamHeader(team: String) {
+    val labels = LocalLabels.current
+    val row = LocalContainer.current.repository.standings().collect().data?.rows?.firstOrNull { it.team.abbrev == team } ?: return
+    val hidden = LocalSettings.current.hideScores && !LocalSpoilers.current.isShown("classement")
+    LinkRow(
+        title = row.fullName,
+        detail = if (hidden) null else listOf(
+            stringResource(R.string.rank_division, labels.ordinal(row.divisionRank), labels.division(row.divisionName)),
+            row.record,
+        ).joinToString(" · "),
+        lead = { TeamBadge(row.team, 44.dp) },
+    )
 }
 
 /** Quand la source est en panne et que rien n'a jamais été reçu, on propose le site officiel. */

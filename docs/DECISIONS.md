@@ -41,6 +41,9 @@
   dans leur langue, avec la mention « en anglais ». Aucune traduction devinée.
 - Les nouvelles sont masquées en mode sans score, car leurs titres donnent souvent le résultat.
 
+- La LNH publie un tableau des séries dès l'automne. Tant qu'il reste des matchs de saison à jouer et qu'aucune série n'est
+  commencée, il est présenté comme une projection.
+
 ## Validation des développeurs Android (vérifié le 26 décembre 2026)
 
 Google exige que les applications soient liées à un développeur vérifié au Brésil, en Indonésie, à Singapour et en

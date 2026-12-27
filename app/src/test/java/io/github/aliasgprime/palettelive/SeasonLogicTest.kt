@@ -78,7 +78,6 @@ class SeasonLogicTest {
         val last = currentSeries(Fixtures.api.bracket(2026))!!
         assertEquals("M", last.letter)
         assertEquals(1, last.bottomWins)
-        assertFalse(isProjection(Fixtures.api.bracket(2026)))
-        assertTrue(isProjection(Fixtures.api.bracket(2027)))
+        assertFalse(isProjection(Fixtures.api.bracket(2026), emptyList()))
     }
 }

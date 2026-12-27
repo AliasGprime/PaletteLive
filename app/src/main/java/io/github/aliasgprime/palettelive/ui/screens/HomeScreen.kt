@@ -56,6 +56,16 @@ fun HomeScreen(onAllGames: () -> Unit, onNews: () -> Unit) {
         val games = schedule.data
         if (games != null) {
             item(key = "saison") { SeasonPanel(games, standings, now) }
+            // En séries, l'état du duel passe avant le calendrier.
+            val season = standings.data?.season
+            if (season != null && games.any { it.type == GameType.PLAYOFF }) item(key = "serie") {
+                val bracket = repository.bracket(playoffYear(season)).collect().data
+                val series = bracket?.takeIf { !isProjection(it, games) }?.let { currentSeries(it) }
+                if (series != null) Column {
+                    SectionTitle(stringResource(R.string.series_mine))
+                    SpoilerGate("classement") { SeriesCard(series, projection = false) }
+                }
+            }
             item(key = "prochains") {
                 val next = upcomingGames(games, now, 4)
                 Column {
@@ -169,7 +179,7 @@ private fun Hero(games: List<Game>, now: Long) {
             Scoreboard(hero.game, hidden) { scope.launch { container.settings.reveal(hero.game.id) } }
             hero.next?.let {
                 Text(
-                    stringResource(R.string.hero_break_next, labels.gameDayTime(it)),
+                    stringResource(R.string.hero_break_next, labels.gameDayTime(it).replaceFirstChar { c -> c.lowercase() }),
                     Modifier.padding(top = 12.dp),
                     style = MaterialTheme.typography.bodyMedium,
                     color = rink.onNightMuted,

@@ -29,6 +29,8 @@ fun PlayerScreen(id: Long) {
     val player = repository.player(id).collect()
     val log = repository.gameLog(id).collect()
 
+    val hidden = LocalSettings.current.hideScores && !LocalSpoilers.current.isShown("stats")
+
     fun reload() {
         scope.launch { repository.player(id).refresh(force = true) }
         scope.launch { repository.gameLog(id).refresh(force = true) }
@@ -38,7 +40,7 @@ fun PlayerScreen(id: Long) {
         item(key = "fiche") { LoadedContent(player, ::reload) { PlayerCard(it) } }
         val data = player.data ?: return@RefreshableList
         item(key = "stats") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SpoilerGate("stats") { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val season = data.seasonStats
                 if (season != null && data.season != null) {
                     LinePanel(stringResource(R.string.player_season, labels.season(data.season)), season, data.isGoalie)
@@ -51,11 +53,10 @@ fun PlayerScreen(id: Long) {
                 data.careerPlayoffs?.takeIf { it.games > 0 }?.let {
                     LinePanel(stringResource(R.string.player_career_playoffs), it, data.isGoalie)
                 }
-            }
+            } }
         }
-        if (data.season != null) item(key = "matchs") {
-            SpoilerGate("stats") {
-                LoadedContent(log, ::reload) { entries ->
+        if (data.season != null && !hidden) item(key = "matchs") {
+            LoadedContent(log, ::reload) { entries ->
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (entries.entries.isEmpty()) {
                             Message(stringResource(R.string.player_no_games))
@@ -65,9 +66,8 @@ fun PlayerScreen(id: Long) {
                         }
                     }
                 }
-            }
         }
-        if (data.seasons.isNotEmpty()) item(key = "saisons") { SeasonsPanel(data) }
+        if (data.seasons.isNotEmpty() && !hidden) item(key = "saisons") { SeasonsPanel(data) }
         item(key = "age") { DataAge(player) }
     }
 }

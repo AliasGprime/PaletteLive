@@ -124,7 +124,7 @@ fun ScoreboardRow(game: Game, modifier: Modifier = Modifier) {
                 }
             }
         }
-        Column(Modifier.widthIn(min = 72.dp, max = 112.dp), horizontalAlignment = Alignment.End) {
+        Column(Modifier.width(92.dp), horizontalAlignment = Alignment.End) {
             val started = game.phase.isLive || game.phase == GamePhase.FINAL
             Text(
                 when {

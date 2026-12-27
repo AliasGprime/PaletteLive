@@ -18,7 +18,7 @@ import io.github.aliasgprime.palettelive.ui.components.*
 import io.github.aliasgprime.palettelive.ui.theme.LocalRink
 import kotlinx.coroutines.launch
 
-private enum class StandingsView { DIVISION, WILDCARD, RACE, CONFERENCE, LEAGUE }
+private enum class StandingsView { DIVISION, WILDCARD, RACE, CONFERENCE, LEAGUE, PLAYOFFS }
 
 @Composable
 fun StandingsScreen() {
@@ -41,6 +41,7 @@ fun StandingsScreen() {
                     StandingsView.DIVISION to stringResource(R.string.view_division),
                     StandingsView.WILDCARD to stringResource(R.string.view_wildcard),
                     StandingsView.RACE to stringResource(R.string.view_race),
+                    StandingsView.PLAYOFFS to stringResource(R.string.view_playoffs),
                     StandingsView.CONFERENCE to stringResource(R.string.view_conference),
                     StandingsView.LEAGUE to stringResource(R.string.view_league),
                 ),
@@ -48,7 +49,7 @@ fun StandingsScreen() {
                 { view = it },
             )
         }
-        if (view != StandingsView.RACE) item(key = "contenu") {
+        if (view != StandingsView.RACE && view != StandingsView.PLAYOFFS) item(key = "contenu") {
             SpoilerGate("classement") {
                 LoadedContent(standings, ::reload) { data ->
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -75,7 +76,7 @@ fun StandingsScreen() {
                                     SectionTitle(labels.conference(name))
                                     StandingsTable(rows.sortedBy { it.conferenceRank }, { it.conferenceRank })
                                 }
-                            StandingsView.RACE -> Unit
+                            StandingsView.RACE, StandingsView.PLAYOFFS -> Unit
                             StandingsView.LEAGUE -> StandingsTable(data.rows.sortedBy { it.leagueRank }, { it.leagueRank })
                         }
                     }
@@ -83,6 +84,16 @@ fun StandingsScreen() {
             }
         }
         val games = schedule.data
+        if (view == StandingsView.PLAYOFFS) item(key = "series") {
+            SpoilerGate("classement") {
+                LoadedContent(standings, ::reload) { data ->
+                    val resource = repository.bracket(playoffYear(data.season))
+                    LoadedContent(resource.collect(), { scope.launch { resource.refresh(force = true) } }) {
+                        PlayoffsPanel(it, games.orEmpty())
+                    }
+                }
+            }
+        }
         if (view == StandingsView.RACE) item(key = "course") {
             SpoilerGate("classement") {
                 LoadedContent(standings, ::reload) { data ->
@@ -103,6 +114,7 @@ fun StandingsScreen() {
 @Composable
 private fun StandingsTable(rows: List<StandingRow>, rank: (StandingRow) -> Int, cutAfter: Int? = null) {
     val labels = LocalLabels.current
+    val navigator = LocalNavigator.current
     val cut = stringResource(R.string.playoff_line)
     val columns = remember(labels) {
         listOf(
@@ -136,6 +148,7 @@ private fun StandingsTable(rows: List<StandingRow>, rank: (StandingRow) -> Int, 
                 )
             },
             highlight = { it.team.abbrev == MY_TEAM },
+            onClick = { navigator.team(it.team.abbrev) },
             dividerAfter = { index -> if (cutAfter != null && index == cutAfter - 1) cut else null },
         )
     }

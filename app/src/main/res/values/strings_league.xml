@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Autres équipes -->
+    <string name="other_teams">Autres équipes</string>
+    <string name="other_teams_detail">Calendrier, formation et statistiques des 32 équipes, matchs du jour</string>
+    <string name="league_day">Matchs de la ligue</string>
+    <string name="league_none">Aucun match dans la ligue ce jour-là.</string>
+    <string name="league_day_detail">Aujourd’hui et les autres jours</string>
+    <string name="day_previous">Jour précédent</string>
+    <string name="day_next">Jour suivant</string>
+    <string name="team_games">Calendrier</string>
+    <string name="team_line">%1$s · %2$s</string>
+    <plurals name="points_count">
+        <item quantity="one">%1$d point</item>
+        <item quantity="other">%1$d points</item>
+    </plurals>
+
+    <!-- Séries éliminatoires -->
+    <string name="view_playoffs">Séries</string>
+    <string name="bracket_projection">Si les séries commençaient aujourd’hui</string>
+    <string name="bracket_projection_detail">Duels du premier tour selon le classement actuel. Ils changeront d’ici la fin de la saison.</string>
+    <string name="bracket_none">Le tableau des séries n’est pas encore publié.</string>
+    <string name="round_1">Premier tour</string>
+    <string name="round_2">Deuxième tour</string>
+    <string name="round_3">Finales d’association</string>
+    <string name="round_4">Finale de la Coupe Stanley</string>
+    <string name="series_mine">La série des Canadiens</string>
+    <string name="series_mine_none">Les Canadiens ne participent pas aux séries cette année.</string>
+    <string name="series_mine_out_projection">Les Canadiens ne seraient pas des séries.</string>
+    <string name="series_against">%1$s contre %2$s</string>
+    <string name="series_not_started">La série n’est pas commencée</string>
+    <string name="seed_division">%1$s de division</string>
+    <string name="seed_wildcard">%1$s quatrième as</string>
+    <string name="to_be_determined">À déterminer</string>
+    <string name="series_wins_a11y">%1$s, %2$d. %3$s, %4$d. %5$s</string>
+</resources>

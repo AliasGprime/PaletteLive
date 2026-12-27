@@ -25,8 +25,9 @@ Les nouvelles versions s'installent par-dessus l'ancienne, sans perdre vos régl
 
 - **Accueil** qui s'adapte au moment : compte à rebours, match en direct ou résultat.
 - **Matchs** : calendrier, résultats et détail complet de chaque match.
-- **Classement** : division, quatrième as, association, ligue et course aux séries.
+- **Classement** : division, quatrième as, association, ligue, course aux séries et tableau des séries.
 - **Équipe** : formation, meneurs, statistiques triables, fiches de joueurs, blessés, transactions et espoirs.
+- **Autres équipes** : calendrier, formation et statistiques des 32 équipes, et tous les matchs du jour.
 - **Nouvelles** de plusieurs médias, ouvertes sur leur site.
 - **Alertes**, chacune au choix : rappel avant le match, début, but des Canadiens, but de l'adversaire (marqueur, passeurs, score) et résultat final. Un but refusé corrige l'alerte déjà affichée.
 - **Délai anti-divulgâcheur** de 0 à 120 secondes, pour que les alertes ne devancent pas la télé.
@@ -37,7 +38,7 @@ Les nouvelles versions s'installent par-dessus l'ancienne, sans perdre vos régl
 
 ## Sources des données
 
-Les matchs, classements et statistiques viennent de l'API Web publique de la LNH. Aucune donnée n'est inventée : si une source est en panne, l'application le dit. Le détail se trouve dans [docs/SOURCES.md](docs/SOURCES.md).
+Les matchs, classements et statistiques viennent de l'API Web publique de la LNH, les nouvelles des fils RSS des médias, les blessés et les transactions d'ESPN. Aucune donnée n'est inventée : si une source est en panne, l'application le dit. Le détail se trouve dans [docs/SOURCES.md](docs/SOURCES.md).
 
 ## Vie privée
 

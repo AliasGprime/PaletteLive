@@ -76,9 +76,9 @@
     <string name="preseason">Match préparatoire</string>
     <string name="playoff_game">Séries, match nº %1$d</string>
     <string name="playoffs">Séries éliminatoires</string>
-    <string name="series_leads">%1$s mène la série %2$d-%3$d</string>
+    <string name="series_leads">Série : %2$d-%3$d en faveur %1$s</string>
     <string name="series_tied">Série égale %1$d-%2$d</string>
-    <string name="series_won">%1$s remporte la série %2$d-%3$d</string>
+    <string name="series_won">Série remportée %2$d-%3$d par %1$s</string>
     <string name="tv_on">À la télé : %1$s</string>
     <string name="powerplay_now">Avantage numérique %1$s, %2$d contre %3$d</string>
     <string name="powerplay_now_time">Avantage numérique %1$s, %2$d contre %3$d · %4$s</string>
@@ -92,7 +92,7 @@
     <string name="hero_last">Dernier match</string>
     <string name="hero_live">En direct</string>
     <string name="hero_break">Pause au calendrier</string>
-    <string name="hero_break_next">Prochain match le %1$s</string>
+    <string name="hero_break_next">Prochain match : %1$s</string>
     <string name="hero_break_none">Le prochain calendrier n’est pas encore publié. Il s’affichera ici dès qu’il sera disponible.</string>
     <string name="countdown_days">j</string>
     <string name="countdown_hours">h</string>
