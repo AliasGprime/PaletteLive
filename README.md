@@ -24,6 +24,10 @@ Les nouvelles versions s'installent par-dessus l'ancienne, sans perdre vos régl
 - **Accueil** qui s'adapte au moment : compte à rebours, match en direct ou résultat.
 - **Matchs** : calendrier, résultats et détail complet de chaque match.
 - **Classement** : division, quatrième as, association, ligue et course aux séries.
+- **Alertes**, chacune au choix : rappel avant le match, début, but des Canadiens, but de l'adversaire (marqueur, passeurs, score) et résultat final. Un but refusé corrige l'alerte déjà affichée.
+- **Délai anti-divulgâcheur** de 0 à 120 secondes, pour que les alertes ne devancent pas la télé.
+- **Widget** petit ou moyen : prochain match, score en direct ou dernier résultat.
+- **Simulateur** qui rejoue le dernier match en accéléré pour tout essayer.
 - **Mode sans score** : rien ne trahit le résultat tant que vous ne choisissez pas de le voir.
 - Fonctionne hors ligne avec les dernières données reçues, en indiquant leur âge.
 

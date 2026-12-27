@@ -14,10 +14,18 @@ import io.github.aliasgprime.palettelive.data.other.NewsFeeds
 import io.github.aliasgprime.palettelive.data.other.UpdateChecker
 import io.github.aliasgprime.palettelive.data.store.AppDatabase
 import io.github.aliasgprime.palettelive.data.store.SettingsStore
+import io.github.aliasgprime.palettelive.live.AlertCenter
+import io.github.aliasgprime.palettelive.live.AlertProcessor
+import io.github.aliasgprime.palettelive.live.AlertTexts
+import io.github.aliasgprime.palettelive.live.Notifier
+import io.github.aliasgprime.palettelive.live.SyncWorker
+import io.github.aliasgprime.palettelive.ui.Labels
+import io.github.aliasgprime.palettelive.widget.WidgetUpdater
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /** Objets partagés, créés une seule fois. Remplace un cadre d'injection de dépendances. */
 class AppContainer(context: Context) {
@@ -27,8 +35,24 @@ class AppContainer(context: Context) {
     val dao = AppDatabase.open(context).dao()
     val settings = SettingsStore(context)
     private val espn = EspnApi(fetcher)
-    val repository = Repository(NhlApi(fetcher), NewsFeeds(fetcher), espn, espn, dao)
+    val repository = Repository(NhlApi(fetcher, BuildConfig.NHL_API), NewsFeeds(fetcher), espn, espn, dao)
     val updates = UpdateChecker(fetcher)
+    val labels = Labels(context.resources)
+    val notifier = Notifier(context)
+    val widget = WidgetUpdater(context, repository, settings, labels)
+    private val texts = AlertTexts(context.resources, labels)
+    val processor = AlertProcessor(dao, texts, notifier)
+    val alerts = AlertCenter(context, repository, settings, processor, texts, notifier, widget)
+
+    fun start(context: Context) {
+        notifier.createChannels()
+        scope.launch {
+            SyncWorker.enqueue(context)
+            repository.schedule().cached()
+            launch { alerts.watch() }
+            widget.watch()
+        }
+    }
 
     /** Au plus une vérification par jour. Un échec est sans conséquence : on réessaiera demain. */
     suspend fun checkForUpdate(now: Long = System.currentTimeMillis()) {
@@ -56,6 +80,7 @@ class PaletteLiveApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        container.start(this)
     }
 
     override fun newImageLoader(context: Context): ImageLoader = ImageLoader.Builder(context)

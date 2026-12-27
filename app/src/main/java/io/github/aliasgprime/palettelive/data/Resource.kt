@@ -120,7 +120,8 @@ class Resource<T : Any>(
         retryAt = 0
         restored = true
         _state.value = Loaded(value, now)
-        if (persist) dao.put(DocumentEntity(key, TolerantJson.encodeToString(serializer, value), now))
+        if (!persist) return
+        dao.put(DocumentEntity(key, TolerantJson.encodeToString(serializer, value), now))
         recordStatus(null)
     }
 
@@ -135,6 +136,7 @@ class Resource<T : Any>(
     }
 
     private suspend fun recordStatus(error: Exception?) {
+        if (!persist) return
         val previous = dao.sourceStatuses().firstOrNull { it.source == source.name }
         val now = clock()
         dao.put(

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Canaux de notification -->
+    <string name="channel_reminder">Rappel avant le match</string>
+    <string name="channel_reminder_detail">Un peu avant la mise au jeu, selon le délai choisi.</string>
+    <string name="channel_start">Début du match</string>
+    <string name="channel_start_detail">À la mise au jeu initiale.</string>
+    <string name="channel_my_goal">But des Canadiens</string>
+    <string name="channel_my_goal_detail">Marqueur, passeurs et score.</string>
+    <string name="channel_opponent_goal">But de l’adversaire</string>
+    <string name="channel_opponent_goal_detail">Marqueur, passeurs et score.</string>
+    <string name="channel_final">Résultat final</string>
+    <string name="channel_final_detail">Dès que le match est terminé.</string>
+    <string name="channel_tracking">Match en cours</string>
+    <string name="channel_tracking_detail">Score permanent et silencieux pendant le suivi d’un match.</string>
+
+    <!-- Alertes -->
+    <string name="alert_reminder_title">Mise au jeu à %1$s</string>
+    <string name="alert_matchup_home">%1$s reçoivent %2$s</string>
+    <string name="alert_matchup_away">%1$s visitent %2$s</string>
+    <string name="alert_start_title">Le match commence</string>
+    <string name="alert_blocked_title">Suivi du match en attente</string>
+    <string name="alert_blocked_text">%1$s. Android a empêché le suivi en arrière-plan : touchez ici pour le démarrer.</string>
+    <string name="alert_score">%1$s %2$d, %3$s %4$d</string>
+    <string name="alert_goal_mine">But %1$s! %2$s</string>
+    <string name="alert_goal_other">But %1$s. %2$s</string>
+    <string name="alert_goal_assists">Aides : %1$s</string>
+    <string name="alert_goal_when">%1$s, %2$s</string>
+    <string name="alert_cancel_title">But refusé. %1$s</string>
+    <string name="alert_cancel_offside">Le but %1$s est annulé pour un hors-jeu.</string>
+    <string name="alert_cancel_interference">Le but %1$s est annulé pour obstruction envers le gardien.</string>
+    <string name="alert_cancel_other">Le but %1$s est annulé.</string>
+    <string name="alert_final_win">Victoire! %1$s</string>
+    <string name="alert_final_loss">Défaite. %1$s</string>
+    <string name="alert_final_other">Match terminé. %1$s</string>
+    <string name="alert_final_text">%1$s · %2$s contre %3$s</string>
+    <string name="alert_final_corrected">Résultat corrigé. %1$s</string>
+    <string name="alert_final_hidden_title">Match terminé</string>
+    <string name="alert_final_hidden_text">%1$s. Résultat masqué.</string>
+    <string name="tracking_starting">Préparation du suivi…</string>
+    <string name="tracking_score">%1$s %2$d, %3$s %4$d</string>
+    <string name="tracking_matchup">%1$s contre %2$s</string>
+    <string name="tracking_soon">Mise au jeu à %1$s</string>
+    <string name="tracking_stop">Arrêter le suivi</string>
+
+    <!-- Réglages des alertes -->
+    <string name="alerts">Alertes</string>
+    <string name="alerts_enable">Recevoir des alertes</string>
+    <string name="alerts_enable_detail">Rappel, début, buts et résultat des matchs des Canadiens.</string>
+    <string name="alerts_invite_title">Ne manquez aucun but</string>
+    <string name="alerts_invite_text">Recevez un rappel avant le match, chaque but et le résultat final.</string>
+    <string name="alerts_invite_accept">Activer les alertes</string>
+    <string name="alerts_invite_dismiss">Non merci</string>
+    <string name="alerts_explain_title">Autoriser les notifications</string>
+    <string name="alerts_explain_text">Android va vous demander si PaletteLive peut envoyer des notifications. Elles servent uniquement aux alertes de match que vous choisissez.\n\nPendant un match, une notification silencieuse affiche le score et disparaît à la fin.</string>
+    <string name="continue_action">Continuer</string>
+    <string name="cancel">Annuler</string>
+    <string name="alerts_blocked">Android bloque les notifications de PaletteLive. Les alertes resteront muettes tant qu’elles ne sont pas autorisées.</string>
+    <string name="open_settings">Ouvrir les réglages Android</string>
+    <string name="alert_reminder">Rappel avant le match</string>
+    <string name="alert_reminder_when">Combien de temps avant?</string>
+    <string name="minutes_short">%1$d min</string>
+    <string name="alert_start">Début du match</string>
+    <string name="alert_my_goals">Buts des Canadiens</string>
+    <string name="alert_opponent_goals">Buts de l’adversaire</string>
+    <string name="alert_final">Résultat final</string>
+    <string name="spoiler_delay">Délai anti-divulgâcheur</string>
+    <string name="spoiler_delay_detail">Retarde les alertes et le widget pour qu’ils ne devancent pas votre télé.</string>
+    <string name="spoiler_delay_none">Aucun délai</string>
+    <string name="spoiler_delay_value">%1$d secondes</string>
+
+    <!-- Fiabilité -->
+    <string name="reliability">Fiabilité des alertes</string>
+    <string name="reliability_detail">Vérifier les permissions et envoyer une alerte d’essai</string>
+    <string name="reliability_intro">Tout doit être en ordre ici pour que les alertes arrivent à temps, même quand le téléphone est en veille.</string>
+    <string name="status_ok">En ordre</string>
+    <string name="status_problem">À corriger</string>
+    <string name="status_line">%1$s : %2$s</string>
+    <string name="check_enabled">Alertes de PaletteLive</string>
+    <string name="check_enabled_off">Les alertes sont désactivées dans l’application.</string>
+    <string name="check_permission">Notifications</string>
+    <string name="check_permission_off">Android bloque les notifications de PaletteLive.</string>
+    <string name="check_channels">Types d’alertes</string>
+    <string name="check_channels_off">Désactivés dans Android : %1$s.</string>
+    <string name="check_exact">Alarmes à l’heure juste</string>
+    <string name="check_exact_off">Sans cette permission, le rappel et le début du suivi peuvent être en retard.</string>
+    <string name="check_battery">Batterie</string>
+    <string name="check_battery_off">Android peut ralentir PaletteLive pour économiser la batterie. L’exempter rend les alertes plus fiables. La consommation n’augmente que pendant les matchs.</string>
+    <string name="check_background">Activité en arrière-plan</string>
+    <string name="check_background_off">L’activité en arrière-plan est restreinte : le suivi des matchs ne pourra pas démarrer.</string>
+    <string name="fix">Corriger</string>
+    <string name="test_alert">Envoyer une alerte d’essai</string>
+    <string name="test_alert_detail">Elle arrive dans une dizaine de secondes. Vous pouvez verrouiller le téléphone en attendant.</string>
+    <string name="test_alert_sent">Alerte programmée. Surveillez vos notifications.</string>
+    <string name="test_alert_title">Alerte d’essai</string>
+    <string name="test_alert_text">Les alertes de PaletteLive fonctionnent.</string>
+    <string name="next_alarms">Prochains rendez-vous</string>
+    <string name="next_reminder">Rappel : %1$s</string>
+    <string name="next_tracking">Début du suivi : %1$s</string>
+    <string name="next_none">Rien de prévu pour le moment.</string>
+    <string name="manufacturer_note">Certains fabricants, comme Samsung, Xiaomi ou OnePlus, mettent en plus des applications en veille profonde. Si des alertes manquent, retirez PaletteLive de cette liste dans les réglages de batterie du téléphone.</string>
+
+    <!-- Simulateur -->
+    <string name="simulation">Simulation</string>
+    <string name="simulator">Simulateur de match</string>
+    <string name="simulator_detail">Rejoue en accéléré le dernier match des Canadiens pour essayer les alertes, le widget et l’écran en direct.</string>
+    <string name="simulator_speed">Vitesse</string>
+    <string name="simulator_speed_value">×%1$d</string>
+    <string name="simulator_refused">Ajouter un but refusé</string>
+    <string name="simulator_refused_detail">Un but fictif de l’adversaire est annoncé, puis annulé.</string>
+    <string name="simulator_start">Démarrer la simulation</string>
+    <string name="simulator_stop">Arrêter</string>
+    <string name="simulator_watch">Voir le match</string>
+    <string name="simulator_alerts_off">Activez les alertes pour les recevoir pendant la simulation.</string>
+    <string name="simulator_unavailable">Aucun match terminé à rejouer, ou la source ne répond pas.</string>
+    <string name="simulator_live_game">Un match est en cours. Réessayez quand il sera terminé.</string>
+
+    <!-- Widget -->
+    <string name="widget_small">Score, petit</string>
+    <string name="widget_medium">Score, moyen</string>
+    <string name="widget_description">Prochain match, score en direct ou dernier résultat des Canadiens</string>
+    <string name="widget_updated">Mis à jour à %1$s</string>
+    <string name="widget_empty">Ouvrez PaletteLive pour charger le calendrier.</string>
+    <string name="widget_preview_team" translatable="false">MTL</string>
+</resources>

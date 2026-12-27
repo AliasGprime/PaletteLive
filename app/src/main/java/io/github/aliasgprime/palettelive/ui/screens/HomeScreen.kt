@@ -48,6 +48,7 @@ fun HomeScreen(onAllGames: () -> Unit) {
                 }
             }
         }
+        if (!settings.alertsEnabled && !settings.alertsDismissed) item(key = "alertes") { AlertsInvitation() }
         val games = schedule.data
         if (games != null) {
             item(key = "saison") { SeasonPanel(games, standings, now) }

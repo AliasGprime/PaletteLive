@@ -23,6 +23,8 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 data class Settings(
     /** Activé quand l'utilisateur accepte les alertes; aucun suivi en arrière-plan avant. */
     val alertsEnabled: Boolean = false,
+    /** L'invitation de l'accueil a été écartée. */
+    val alertsDismissed: Boolean = false,
     val reminder: Boolean = true,
     val reminderMinutes: Int = 30,
     val gameStart: Boolean = true,
@@ -36,6 +38,10 @@ data class Settings(
     val revealedGames: Set<Long> = emptySet(),
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val images: Boolean = true,
+    /** Dernier match rappelé, pour ne jamais rappeler deux fois le même. */
+    val lastReminder: String? = null,
+    /** Match dont l'utilisateur a arrêté le suivi. */
+    val stoppedGame: Long = 0,
     val lastUpdateCheck: Long = 0,
     val updateVersion: String? = null,
     val updateUrl: String? = null,
@@ -63,6 +69,7 @@ class SettingsStore(context: Context) {
         val d = Settings()
         return Settings(
             alertsEnabled = p[ALERTS] ?: d.alertsEnabled,
+            alertsDismissed = p[ALERTS_DISMISSED] ?: d.alertsDismissed,
             reminder = p[REMINDER] ?: d.reminder,
             reminderMinutes = p[REMINDER_MINUTES] ?: d.reminderMinutes,
             gameStart = p[GAME_START] ?: d.gameStart,
@@ -75,6 +82,8 @@ class SettingsStore(context: Context) {
             revealedGames = p[REVEALED_GAMES].orEmpty().mapNotNull(String::toLongOrNull).toSet(),
             theme = p[THEME]?.let { t -> ThemeMode.entries.firstOrNull { it.name == t } } ?: d.theme,
             images = p[IMAGES] ?: d.images,
+            lastReminder = p[LAST_REMINDER],
+            stoppedGame = p[STOPPED_GAME] ?: d.stoppedGame,
             lastUpdateCheck = p[LAST_UPDATE_CHECK] ?: d.lastUpdateCheck,
             updateVersion = p[UPDATE_VERSION],
             updateUrl = p[UPDATE_URL],
@@ -82,6 +91,7 @@ class SettingsStore(context: Context) {
     }
 
     suspend fun setAlertsEnabled(v: Boolean) = store.edit { it[ALERTS] = v }.let {}
+    suspend fun dismissAlerts() = store.edit { it[ALERTS_DISMISSED] = true }.let {}
     suspend fun setReminder(v: Boolean) = store.edit { it[REMINDER] = v }.let {}
     suspend fun setReminderMinutes(v: Int) = store.edit { it[REMINDER_MINUTES] = v }.let {}
     suspend fun setGameStart(v: Boolean) = store.edit { it[GAME_START] = v }.let {}
@@ -108,6 +118,9 @@ class SettingsStore(context: Context) {
         it.remove(REVEALED_GAMES)
     }.let {}
 
+    suspend fun setLastReminder(key: String) = store.edit { it[LAST_REMINDER] = key }.let {}
+    suspend fun setStoppedGame(gameId: Long) = store.edit { it[STOPPED_GAME] = gameId }.let {}
+
     suspend fun setUpdate(checkedAt: Long, version: String?, url: String?) = store.edit {
         it[LAST_UPDATE_CHECK] = checkedAt
         if (version != null) it[UPDATE_VERSION] = version else it.remove(UPDATE_VERSION)
@@ -116,6 +129,7 @@ class SettingsStore(context: Context) {
 
     private companion object {
         val ALERTS = booleanPreferencesKey("alertes")
+        val ALERTS_DISMISSED = booleanPreferencesKey("invitation_ecartee")
         val REMINDER = booleanPreferencesKey("rappel")
         val REMINDER_MINUTES = intPreferencesKey("rappel_minutes")
         val GAME_START = booleanPreferencesKey("debut")
@@ -128,6 +142,8 @@ class SettingsStore(context: Context) {
         val REVEALED_GAMES = stringSetPreferencesKey("matchs_reveles")
         val THEME = stringPreferencesKey("theme")
         val IMAGES = booleanPreferencesKey("images")
+        val LAST_REMINDER = stringPreferencesKey("dernier_rappel")
+        val STOPPED_GAME = longPreferencesKey("suivi_arrete")
         val LAST_UPDATE_CHECK = longPreferencesKey("derniere_verification")
         val UPDATE_VERSION = stringPreferencesKey("maj_version")
         val UPDATE_URL = stringPreferencesKey("maj_adresse")

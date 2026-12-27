@@ -32,6 +32,9 @@ android {
         targetSdk = 37
         versionName = versionProps.getProperty("versionName")
         versionCode = versionProps.getProperty("versionCode").toInt()
+        // Une version de vérification peut viser un serveur local qui rejoue un match enregistré.
+        val nhlApi = providers.gradleProperty("nhlApi").getOrElse("https://api-web.nhle.com/v1")
+        buildConfigField("String", "NHL_API", "\"$nhlApi\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

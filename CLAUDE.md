@@ -13,6 +13,9 @@ export JAVA_HOME="C:/Program Files/Eclipse Adoptium/jdk-21.0.7.6-hotspot"
 PALETTELIVE_SIGNING="$HOME/PaletteLive-signature/signing.properties" ./gradlew assembleRelease
 ```
 
+Pour rejouer un match enregistré sur émulateur, `-PnhlApi=http://10.0.2.2:PORT/v1` fait pointer l'application vers un serveur local.
+L'image d'émulateur Android 17 plante quand on quitte une application : employer Android 16 pour les essais en arrière-plan.
+
 ## Publier une version
 
 1. Augmenter `versionName` et `versionCode` dans `version.properties`.
@@ -30,6 +33,8 @@ PALETTELIVE_SIGNING="$HOME/PaletteLive-signature/signing.properties" ./gradlew a
 - `data/Resource.kt` : valeur distante en cache, avec âge, délai de validité, recul après erreur et cadence de 20 s.
 - `data/Repository.kt` : catalogue des ressources et de leurs délais.
 - `logic/` : règles pures et testées (course aux séries, état de l'accueil, moteur d'alertes, simulation).
+- `live/` : suivi du match, alarmes, notifications et simulateur. `AlertCenter` planifie, `MatchTrackingService` suit, `AlertProcessor` annonce.
+- `widget/` : widget Glance ; `WidgetUpdater` décide quoi montrer.
 - `ui/` : Compose. `Labels.kt` regroupe la mise en mots ; `components/` les pièces communes ; `screens/` un fichier par écran.
 
 ## Règles du projet

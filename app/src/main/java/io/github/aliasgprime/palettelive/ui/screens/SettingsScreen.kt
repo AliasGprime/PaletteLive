@@ -25,7 +25,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
-fun SettingsScreen(alerts: (@Composable () -> Unit)? = null) {
+fun SettingsScreen(alerts: @Composable () -> Unit, simulator: @Composable () -> Unit) {
     val container = LocalContainer.current
     val settings = LocalSettings.current
     val scope = rememberCoroutineScope()
@@ -33,7 +33,7 @@ fun SettingsScreen(alerts: (@Composable () -> Unit)? = null) {
 
     RefreshableList(refreshing = false, onRefresh = {}) {
         if (hasUpdate(settings)) item(key = "maj") { UpdateBanner() }
-        if (alerts != null) item(key = "alertes") { alerts() }
+        item(key = "alertes") { alerts() }
         item(key = "sans-score") {
             Panel {
                 SwitchRow(
@@ -70,6 +70,7 @@ fun SettingsScreen(alerts: (@Composable () -> Unit)? = null) {
                 }
             }
         }
+        item(key = "simulateur") { simulator() }
         item(key = "sources") { SourcesPanel() }
         item(key = "a-propos") { AboutPanel() }
     }

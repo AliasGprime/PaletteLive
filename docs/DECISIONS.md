@@ -29,6 +29,14 @@
 - Démarrer un service depuis l'arrière-plan est permis à la réception d'une alarme exacte. L'application emploie
   `USE_EXACT_ALARM` (Android 13 et plus) et `SCHEDULE_EXACT_ALARM` avant.
 
+- Le service tient le processeur éveillé pendant le match seulement, et s'arrête au résultat final. S'il est tué, Android
+  le relance ; sinon une alarme le fait dans les dix minutes. L'état du match est enregistré : rien n'est annoncé deux fois.
+- Un widget installé suffit à déclencher le suivi, même sans alertes : sinon son score ne serait pas en direct.
+- Le délai anti-divulgâcheur retarde les alertes, la notification permanente et le widget, mais pas l'écran du match :
+  quelqu'un qui l'ouvre demande le score actuel.
+- En mode sans score, les alertes de but sont supprimées : même sans texte, elles révéleraient quelque chose.
+- La simulation porte le numéro du vrai match en négatif et suit exactement le chemin d'un vrai match, sans appel réseau.
+
 ## Validation des développeurs Android (vérifié le 26 décembre 2026)
 
 Google exige que les applications soient liées à un développeur vérifié au Brésil, en Indonésie, à Singapour et en

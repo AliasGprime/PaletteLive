@@ -122,8 +122,8 @@ class AlertEngineTest {
         s.feed(without)
         assertEquals(1, s.cancelled.size)
         s.feed(live)
-        assertEquals("le but rétabli reprend la même notification", s.cancelled.single().key, s.scored.last().key)
-        assertEquals(3, s.scored.size)
+        assertEquals("le but rétabli reprend la même notification", s.cancelled.single().key, s.actions.filterIsInstance<AlertAction.GoalReinstated>().single().key)
+        assertEquals(2, s.scored.size)
     }
 
     @Test

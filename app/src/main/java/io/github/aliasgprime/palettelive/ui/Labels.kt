@@ -164,6 +164,16 @@ class Labels(private val res: Resources) {
         name,
     )
 
+    /** « des Rangers », « du Wild », « de l’Avalanche ». */
+    fun ofTeam(abbrev: String, name: String): String = res.getString(
+        when (abbrev) {
+            "TBL", "MIN", "SEA", "UTA" -> R.string.article_of_singular
+            "COL" -> R.string.article_of_elided
+            else -> R.string.article_of_plural
+        },
+        name,
+    )
+
     /** « contre les Rangers » à domicile, « chez les Rangers » à l'étranger. */
     fun versus(game: Game, team: String): String {
         val opponent = game.opponentOf(team).team

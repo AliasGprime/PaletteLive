@@ -61,7 +61,7 @@ fun GameScreen(gameId: Long) {
             LoadedContent(feed, ::reload) { data ->
                 RinkCard {
                     Text(
-                        listOfNotNull(labels.gameDayTime(data.game), data.game.venue).joinToString(" · "),
+                        listOfNotNull(if (real) labels.gameDayTime(data.game) else stringResource(R.string.simulation), data.game.venue).joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
                         color = LocalRink.current.onNightMuted,
                         textAlign = TextAlign.Center,

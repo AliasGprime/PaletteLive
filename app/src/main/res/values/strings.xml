@@ -37,6 +37,9 @@
     <string name="article_plural">les %1$s</string>
     <string name="article_singular">le %1$s</string>
     <string name="article_elided">l’%1$s</string>
+    <string name="article_of_plural">des %1$s</string>
+    <string name="article_of_singular">du %1$s</string>
+    <string name="article_of_elided">de l’%1$s</string>
     <string name="home_game">À domicile</string>
     <string name="away_game">À l’étranger</string>
     <string name="time_tbd">Heure à confirmer</string>

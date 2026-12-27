@@ -28,6 +28,8 @@ enum class CancelReason { OFFSIDE, GOALIE_INTERFERENCE, OTHER }
 sealed interface AlertAction {
     data class Started(val game: Game) : AlertAction
     data class GoalScored(val key: String, val goal: Goal, val game: Game) : AlertAction
+    /** But annulé, puis finalement accordé. */
+    data class GoalReinstated(val key: String, val goal: Goal, val game: Game) : AlertAction
     /** Marqueur, passeurs ou score corrigés : la notification est remplacée en silence. */
     data class GoalCorrected(val key: String, val goal: Goal, val game: Game) : AlertAction
     data class GoalCancelled(val key: String, val goal: Goal, val game: Game, val reason: CancelReason) : AlertAction
@@ -103,7 +105,7 @@ object AlertEngine {
             val old = result[index]
             result[index] = old.copy(goal = goal, cancelled = false, missing = 0)
             when {
-                old.cancelled -> actions += AlertAction.GoalScored(old.key, goal, game)
+                old.cancelled -> actions += AlertAction.GoalReinstated(old.key, goal, game)
                 announced(old.goal) != announced(goal) -> actions += AlertAction.GoalCorrected(old.key, goal, game)
             }
         }

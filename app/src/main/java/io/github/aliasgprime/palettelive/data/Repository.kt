@@ -6,6 +6,7 @@ import io.github.aliasgprime.palettelive.data.other.InjurySource
 import io.github.aliasgprime.palettelive.data.other.NewsFeeds
 import io.github.aliasgprime.palettelive.data.other.TransactionSource
 import io.github.aliasgprime.palettelive.data.store.AppDao
+import io.github.aliasgprime.palettelive.live.SimulationRun
 import io.github.aliasgprime.palettelive.model.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.days
@@ -77,7 +78,30 @@ class Repository(
         else -> gameTtl(game.phase)
     }
 
-    fun feed(gameId: Long) =
+    /** Match simulé en cours, s'il y en a un. Il ne touche ni le réseau ni la base de données. */
+    @Volatile
+    var simulation: SimulationRun? = null
+        private set
+    private var simulatedFeed: Resource<GameFeed>? = null
+
+    fun simulate(run: SimulationRun) {
+        simulation = run
+        simulatedFeed = Resource(
+            "simulation", Source.NHL, GameFeed.serializer(), dao, clock,
+            ttl = { if (it.game.phase == GamePhase.FINAL) Long.MAX_VALUE else 1_000 }, persist = false,
+        ) { run.feed(clock()) }
+    }
+
+    /** Un numéro négatif désigne le match simulé. */
+    fun feed(gameId: Long): Resource<GameFeed> = if (gameId < 0) {
+        simulatedFeed?.takeIf { simulation?.gameId == gameId } ?: Resource(
+            "simulation", Source.NHL, GameFeed.serializer(), dao, clock, { 0 }, persist = false,
+        ) { throw java.io.FileNotFoundException("Simulation terminée") }
+    } else {
+        realFeed(gameId)
+    }
+
+    private fun realFeed(gameId: Long) =
         resource("feed/$gameId", Source.NHL, GameFeed.serializer(), { feedTtl(it.game) }) { nhl.feed(gameId) }
 
     fun box(gameId: Long) =

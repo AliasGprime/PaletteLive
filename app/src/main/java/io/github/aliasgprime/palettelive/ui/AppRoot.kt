@@ -29,6 +29,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object GamesRoute
 @Serializable data object StandingsRoute
 @Serializable data object MoreRoute
+@Serializable data object ReliabilityRoute
 @Serializable data class GameRoute(val id: Long)
 
 private data class Tab(val route: Any, val type: KClass<*>, @param:StringRes val label: Int, @param:DrawableRes val icon: Int)
@@ -98,7 +99,8 @@ fun AppRoot(requestedGame: Long?, onGameOpened: () -> Unit, openWeb: (String) ->
                 composable<HomeRoute> { HomeScreen(onAllGames = { nav.toTab(GamesRoute) }) }
                 composable<GamesRoute> { GamesScreen() }
                 composable<StandingsRoute> { StandingsScreen() }
-                composable<MoreRoute> { SettingsScreen() }
+                composable<MoreRoute> { SettingsScreen(alerts = { AlertsPanel() }, simulator = { SimulatorPanel() }) }
+                composable<ReliabilityRoute> { ReliabilityScreen() }
                 composable<GameRoute> { GameScreen(it.toRoute<GameRoute>().id) }
             }
         }
@@ -110,6 +112,7 @@ private fun titleOf(tab: Tab?, destination: androidx.navigation.NavDestination?)
     tab?.route == HomeRoute || destination == null -> R.string.app_name
     tab?.route == MoreRoute -> R.string.settings
     tab != null -> tab.label
+    destination.hasRoute(ReliabilityRoute::class) -> R.string.reliability
     else -> R.string.game
 }
 
