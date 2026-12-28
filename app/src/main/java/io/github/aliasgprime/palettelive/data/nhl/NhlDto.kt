@@ -191,12 +191,51 @@ data class RosterSpotDto(
     val playerId: Long = 0,
     val firstName: LText = LText(),
     val lastName: LText = LText(),
+    val sweaterNumber: Int? = null,
+    val positionCode: String = "",
 )
+
+@Serializable
+data class IcePlayerDto(
+    val playerId: Long = 0,
+    val name: LText = LText(),
+    val sweaterNumber: Int? = null,
+    val positionCode: String = "",
+    val secondsRemaining: Int? = null,
+)
+
+@Serializable
+data class IceSideDto(
+    val forwards: List<IcePlayerDto> = emptyList(),
+    val defensemen: List<IcePlayerDto> = emptyList(),
+    val goalies: List<IcePlayerDto> = emptyList(),
+    val penaltyBox: List<IcePlayerDto> = emptyList(),
+)
+
+@Serializable
+data class IceSurfaceDto(val homeTeam: IceSideDto = IceSideDto(), val awayTeam: IceSideDto = IceSideDto())
+
+@Serializable
+data class FeedSummaryDto(val iceSurface: IceSurfaceDto? = null)
+
+@Serializable
+data class ShiftDto(
+    val playerId: Long = 0,
+    val teamAbbrev: String = "",
+    val period: Int = 0,
+    val startTime: String = "",
+    val endTime: String = "",
+    val typeCode: Int = 0,
+)
+
+@Serializable
+data class ShiftChartDto(val data: List<ShiftDto> = emptyList())
 
 @Serializable
 data class PlayByPlayDto(
     val plays: List<PlayDto> = emptyList(),
     val rosterSpots: List<RosterSpotDto> = emptyList(),
+    val summary: FeedSummaryDto? = null,
 )
 
 @Serializable

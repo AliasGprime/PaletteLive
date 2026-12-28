@@ -39,17 +39,18 @@ import kotlinx.coroutines.launch
 /** Événements dont la source donne l'équipe et la position. */
 fun GameFeed.located(): List<PlayEvent> = events.filter { it.spot != null && it.team != null }
 
-/** Patinoire de la page Statistiques. Elle ouvre la page détaillée. */
+/** Patinoire de la page État. Elle ouvre la page détaillée. */
 @Composable
 fun RinkPanel(feed: GameFeed) {
     val navigator = LocalNavigator.current
     val events = remember(feed) { feed.located() }
+    val ripples = rememberRipples(feed.game.id, events)
     if (events.isEmpty()) return
     Column {
         SectionTitle(stringResource(R.string.rink_map))
         Panel(onClick = { navigator.open(RinkRoute(feed.game.id)) }) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                RinkMap(feed.game, events, pluralStringResource(R.plurals.rink_a11y, events.size, events.size))
+                RinkMap(feed.game, events, pluralStringResource(R.plurals.rink_a11y, events.size, events.size), ripples = ripples)
                 RinkLegend(feed.game)
                 Text(
                     stringResource(R.string.rink_open),
@@ -79,6 +80,7 @@ fun RinkScreen(gameId: Long) {
 
     val data = feed.data
     val events = remember(data) { data?.located().orEmpty() }
+    val ripples = rememberRipples(gameId, events.takeIf { data != null })
     fun group(event: PlayEvent) = "${event.team}/${event.kind}"
     val (shown, dimmed) = remember(events, open, hiddenTeams) {
         events.filter { it.team !in hiddenTeams }.partition { open == null || group(it) == open }
@@ -112,7 +114,7 @@ fun RinkScreen(gameId: Long) {
             ) {
                 RinkMap(
                     data.game, shown, pluralStringResource(R.plurals.rink_a11y, shown.size, shown.size),
-                    Modifier.widthIn(max = 560.dp), dimmed, selected, settings.kindColors,
+                    Modifier.widthIn(max = 560.dp), dimmed, selected, settings.kindColors, ripples,
                 ) { picked = it.eventId }
                 RinkLegend(data.game, Modifier.widthIn(max = 560.dp), byKind = true)
                 Caption(data, selected)

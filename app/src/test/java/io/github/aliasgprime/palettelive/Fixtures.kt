@@ -2,8 +2,9 @@ package io.github.aliasgprime.palettelive
 
 import io.github.aliasgprime.palettelive.data.HttpStatusException
 import io.github.aliasgprime.palettelive.data.TextFetcher
-import io.github.aliasgprime.palettelive.data.nhl.NhlApi
+import io.github.aliasgprime.palettelive.data.nhl.*
 import io.github.aliasgprime.palettelive.model.GameFeed
+import io.github.aliasgprime.palettelive.model.Shift
 import kotlinx.coroutines.runBlocking
 
 /** Vraies réponses enregistrées le 26 décembre 2026 (voir docs/SOURCES.md). */
@@ -44,6 +45,7 @@ object Fixtures {
     )
 
     val fetcher = TextFetcher { url ->
+        if (url == "${NhlApi.SHIFTS}?cayenneExp=gameId=$OT_GAME") return@TextFetcher text("final-ot-shifts.json")
         val path = url.removePrefix(NhlApi.BASE + "/")
         routes[path]?.let { text("$it.json") } ?: throw HttpStatusException(404, url)
     }
@@ -51,4 +53,10 @@ object Fixtures {
     val api = NhlApi(fetcher)
 
     fun feed(id: Long): GameFeed = runBlocking { api.feed(id) }
+
+    fun feed(name: String): GameFeed = text("$name.json").let {
+        NhlMapper.feed(TolerantJson.decodeFromString(GameDto.serializer(), it), TolerantJson.decodeFromString(PlayByPlayDto.serializer(), it))
+    }
+
+    val shifts: List<Shift> by lazy { runBlocking { api.shifts(OT_GAME) } }
 }

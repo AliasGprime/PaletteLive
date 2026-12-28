@@ -31,7 +31,7 @@ import io.github.aliasgprime.palettelive.ui.theme.LocalRink
 import kotlin.math.abs
 import kotlinx.coroutines.launch
 
-private enum class GameTab { SUMMARY, STATS, PLAYS }
+private enum class GameTab { STATE, SUMMARY, PLAYS }
 
 @Composable
 fun GameScreen(gameId: Long) {
@@ -41,7 +41,7 @@ fun GameScreen(gameId: Long) {
     val labels = LocalLabels.current
     val scope = rememberCoroutineScope()
     val feed = repository.feed(gameId).collect()
-    var tab by rememberSaveable { mutableStateOf(GameTab.SUMMARY) }
+    var tab by rememberSaveable { mutableStateOf(GameTab.STATE) }
 
     val game = feed.data?.game
     val hidden = game != null && settings.hides(game)
@@ -113,8 +113,8 @@ fun GameScreen(gameId: Long) {
                 item(key = "onglets") {
                     ChoiceRow(
                         listOf(
+                            GameTab.STATE to stringResource(R.string.tab_state),
                             GameTab.SUMMARY to stringResource(R.string.tab_summary),
-                            GameTab.STATS to stringResource(R.string.tab_stats),
                             GameTab.PLAYS to stringResource(R.string.tab_plays),
                         ),
                         tab,
@@ -122,8 +122,8 @@ fun GameScreen(gameId: Long) {
                     )
                 }
                 when (tab) {
+                    GameTab.STATE -> stateItems(data, box, rail, real)
                     GameTab.SUMMARY -> summaryItems(data, summary.data?.stars.orEmpty())
-                    GameTab.STATS -> statItems(data, box, rail, real)
                     GameTab.PLAYS -> playItems(data)
                 }
             } else {
@@ -337,10 +337,11 @@ private fun PenaltiesPanel(feed: GameFeed) {
     }
 }
 
-private fun LazyListScope.statItems(feed: GameFeed, box: Loaded<GameBox>, rail: Loaded<GameRail>, real: Boolean) {
+private fun LazyListScope.stateItems(feed: GameFeed, box: Loaded<GameBox>, rail: Loaded<GameRail>, real: Boolean) {
     val game = feed.game
     item(key = "patinoire") { RinkPanel(feed) }
     item(key = "stats-equipe") { TeamStatsPanel(feed, rail.data?.stats.orEmpty()) }
+    if (game.phase.isLive && game.period?.type != PeriodType.SO) item(key = "sur-la-glace") { OnIcePanel(feed) }
     // La source ne donne que les statistiques du moment présent, impossibles à rejouer minute par minute.
     if (!real) {
         item(key = "stats-joueurs") { Message(stringResource(R.string.simulation_no_players)) }

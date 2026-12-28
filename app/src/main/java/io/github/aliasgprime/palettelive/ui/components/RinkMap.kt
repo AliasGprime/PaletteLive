@@ -84,6 +84,7 @@ fun RinkMap(
     selected: PlayEvent? = null,
     /** Si présent, une couleur par catégorie plutôt que par équipe; la forme distingue alors seule les équipes. */
     kindColors: Map<String, Int>? = null,
+    ripples: Ripples? = null,
     onPick: ((PlayEvent) -> Unit)? = null,
 ) {
     val pick by rememberUpdatedState(onPick)
@@ -113,6 +114,9 @@ fun RinkMap(
             val goal = event.kind == "goal"
             if (goal) point(at, event.team == red, 7.dp.toPx(), 1f, Color.White)
             point(at, event.team == red, if (goal) 5.5.dp.toPx() else 3.dp.toPx(), if (goal) 1f else 0.85f, color(event))
+        }
+        if (ripples != null) {
+            for (event in events) ripples.running[event.eventId]?.let { ripple(place(event.spot!!, size), it.value, color(event)) }
         }
         selected?.spot?.let {
             val at = place(it, size)

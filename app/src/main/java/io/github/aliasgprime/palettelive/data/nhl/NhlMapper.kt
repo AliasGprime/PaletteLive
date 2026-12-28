@@ -1,5 +1,8 @@
 package io.github.aliasgprime.palettelive.data.nhl
 
+import io.github.aliasgprime.palettelive.logic.AlertEngine
+import io.github.aliasgprime.palettelive.logic.inIceOrder
+import io.github.aliasgprime.palettelive.logic.withMissingBox
 import io.github.aliasgprime.palettelive.model.*
 import java.time.Instant
 import java.util.Locale
@@ -181,6 +184,7 @@ object NhlMapper {
                     minutes = d.duration ?: 0,
                     descKey = d.descKey.orEmpty(),
                     typeCode = d.typeCode.orEmpty(),
+                    boxId = d.servedByPlayerId ?: d.committedByPlayerId,
                 )
                 "stoppage" -> listOfNotNull(d.reason, d.secondaryReason)
                     .firstOrNull { it.startsWith("chlg") || it.startsWith("video-review") }
@@ -204,7 +208,7 @@ object NhlMapper {
                 situation = play.situationCode,
             )
         }
-        return GameFeed(
+        val feed = GameFeed(
             game = game,
             goals = goals,
             penalties = penalties,
@@ -213,8 +217,25 @@ object NhlMapper {
             shotsByPeriod = shots.map { (p, c) -> PeriodCount(p, c[0], c[1]) },
             events = events,
             challenges = challenges,
+            roster = pbp.rosterSpots.map { IcePlayer(it.playerId, names.getValue(it.playerId), it.sweaterNumber, it.positionCode) },
         )
+        return feed.copy(onIce = onIce(game, pbp.summary?.iceSurface)?.withMissingBox(feed))
     }
+
+    private fun onIce(game: Game, dto: IceSurfaceDto?): OnIce? {
+        if (dto == null || game.phase != GamePhase.LIVE || game.period?.type == PeriodType.SO) return null
+        fun player(p: IcePlayerDto) = IcePlayer(p.playerId, p.name.text, p.sweaterNumber, p.positionCode, p.secondsRemaining)
+        fun side(s: IceSideDto) = IceSide(
+            skaters = (s.forwards + s.defensemen).map(::player).inIceOrder(),
+            goalie = s.goalies.firstOrNull()?.let(::player),
+            box = s.penaltyBox.map(::player),
+        )
+        return OnIce(side(dto.homeTeam), side(dto.awayTeam)).takeIf { it.home.skaters.isNotEmpty() && it.away.skaters.isNotEmpty() }
+    }
+
+    /** Le relevé mêle aux présences des repères pour les buts; seul le code 517 désigne une présence. */
+    fun shifts(dto: ShiftChartDto): List<Shift> = dto.data.filter { it.typeCode == 517 && ':' in it.startTime && ':' in it.endTime }
+        .map { Shift(it.playerId, it.teamAbbrev, it.period, AlertEngine.seconds(it.startTime), AlertEngine.seconds(it.endTime)) }
 
     private fun spot(homeSide: String?, x: Float?, y: Float?): Spot? = when {
         x == null || y == null -> null

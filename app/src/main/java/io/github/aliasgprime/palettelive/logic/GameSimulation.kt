@@ -11,6 +11,7 @@ class GameSimulation(
     private val refusedGoal: Boolean,
     /** Durée d'affichage du but refusé, en secondes de jeu. À grande vitesse, il faut l'allonger pour qu'un relevé le voie. */
     private val refusedVisible: Int = REFUSED_VISIBLE_SECONDS,
+    private val shifts: List<Shift> = emptyList(),
 ) {
 
     private sealed interface Segment {
@@ -168,7 +169,10 @@ class GameSimulation(
             challenges = challenge,
         )
         if (phase != GamePhase.LIVE || playing == null) return feed
-        return feed.copy(game = feed.game.copy(powerPlay = powerPlayAt(feed, playing.second, playing.first)))
+        return feed.copy(
+            game = feed.game.copy(powerPlay = powerPlayAt(feed, playing.second, playing.first)),
+            onIce = onIceAt(feed, shifts, playing.second, playing.first),
+        )
     }
 
     companion object {

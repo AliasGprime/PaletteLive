@@ -26,8 +26,15 @@ répond 404 avec du HTML. Les chemins `now` et `current` répondent par une redi
 
 Un match terminé et officiel n'est jamais rechargé.
 
+Présences d'un match terminé, pour les simulations seulement :
+`https://api.nhle.com/stats/rest/en/shiftcharts?cayenneExp=gameId={id}`. Un seul appel par match, gardé ensuite.
+
 ### Particularités observées
 
+- **Joueurs sur la glace** (`summary.iceSurface` du fil du match) : patineurs, gardien et banc des punitions avec
+  `secondsRemaining`. Vide à l'entracte et après le match. Le banc se vide parfois trop tôt, surtout pour une punition
+  d'équipe : si l'équipe a moins de patineurs que l'autre, l'application le complète avec le fil du match.
+- **Relevé des présences** : seules les lignes de `typeCode` 517 sont des présences; les autres (505) marquent des buts.
 - `gameState` : `FUT`, `PRE`, `LIVE`, `CRIT`, `OVER`, `FINAL`, `OFF`. Reports et annulations sont dans
   `gameScheduleState` : `OK`, `PPD`, `SUSP`, `CNCL`, `TBD`.
 - `teamAbbrev` est tantôt un texte, tantôt un objet selon le point d'accès.

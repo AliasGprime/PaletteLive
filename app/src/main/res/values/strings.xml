@@ -145,6 +145,15 @@
     <string name="game">Match</string>
     <string name="tab_summary">Sommaire</string>
     <string name="tab_stats">Statistiques</string>
+    <string name="tab_state">État</string>
+    <string name="on_ice">Sur la glace</string>
+    <string name="on_ice_break">Les joueurs s’afficheront à la reprise du jeu.</string>
+    <string name="on_ice_missing">La LNH ne donne pas les joueurs sur la glace pour le moment.</string>
+    <string name="on_ice_goalie">Gardien</string>
+    <string name="on_ice_empty_net">Filet désert</string>
+    <string name="on_ice_box">En punition</string>
+    <string name="on_ice_box_left">reste %1$s</string>
+    <string name="on_ice_number">numéro %1$d</string>
     <string name="tab_plays">Fil</string>
     <string name="goals_by_period">Score par période</string>
     <string name="shots_by_period">Tirs par période</string>

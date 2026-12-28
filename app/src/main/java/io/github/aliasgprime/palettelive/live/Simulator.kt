@@ -5,6 +5,7 @@ import androidx.core.content.ContextCompat
 import io.github.aliasgprime.palettelive.container
 import io.github.aliasgprime.palettelive.logic.liveGame
 import io.github.aliasgprime.palettelive.model.GamePhase
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Lance une simulation à partir du dernier match terminé des Canadiens. */
 object Simulator {
@@ -23,7 +24,9 @@ object Simulator {
         val last = games.lastOrNull { it.phase == GamePhase.FINAL } ?: return Result.Unavailable
         val feed = container.repository.feed(last.id).refresh().data?.takeIf { it.game.phase == GamePhase.FINAL }
             ?: return Result.Unavailable
-        val run = SimulationRun(feed, speed, refusedGoal, System.currentTimeMillis())
+        // Sans ce relevé, la simulation fonctionne quand même, sauf pour les joueurs sur la glace.
+        val shifts = withTimeoutOrNull(8_000) { container.repository.shifts(last.id).refresh().data }.orEmpty()
+        val run = SimulationRun(feed, speed, refusedGoal, System.currentTimeMillis(), shifts)
         container.settings.setSimulatorSpeed(speed)
         container.processor.forget(run.gameId)
         container.notifier.clearSimulated()

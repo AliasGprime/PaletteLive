@@ -58,6 +58,10 @@
   l'adversaire, à la demande de la personne propriétaire; les formes diffèrent aussi (rond et losange). Sur la page
   détaillée, la couleur désigne plutôt la catégorie et la forme seule désigne l'équipe. Un appui de deux
   secondes sur le symbole d'une catégorie permet de choisir sa couleur, la même pour les deux équipes.
+- **Page du match** : l'onglet « État » (carte, statistiques, joueurs sur la glace) s'ouvre en premier, en direct comme
+  pour un match passé. Chaque nouveau point de la carte est entouré d'une onde; rien n'ondule à l'ouverture de la page.
+- **Sur la glace** : affiché seulement pendant un match, avec les données de l'appel déjà fait aux 20 secondes. En
+  simulation, les joueurs viennent du relevé officiel des présences et les punitions sont calculées avec le fil du match.
 - **Mode muet** : Android ne permet pas de taire un canal à la demande. Les alertes passent donc par un canal « muet »
   commun, qui s'affiche et vibre sans son. Un type d'alerte déjà silencieux ou bloqué dans Android garde son canal. Le
   mode reste actif jusqu'à ce qu'on le désactive. Le haut-parleur du widget n'apparaît que si les alertes sont activées.

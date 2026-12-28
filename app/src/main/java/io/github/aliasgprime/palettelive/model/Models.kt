@@ -140,6 +140,8 @@ data class Penalty(
     val minutes: Int,
     val descKey: String,
     val typeCode: String = "",
+    /** Joueur assis au banc : un coéquipier purge la punition d'un gardien ou de l'équipe. */
+    val boxId: Long? = null,
 )
 
 @Serializable
@@ -173,6 +175,27 @@ data class PlayEvent(
     val situation: String? = null,
 )
 
+@Serializable
+data class IcePlayer(
+    val id: Long,
+    val name: String,
+    val number: Int? = null,
+    val position: String = "",
+    /** Secondes de punition qui restent. */
+    val remaining: Int? = null,
+)
+
+@Serializable
+data class IceSide(val skaters: List<IcePlayer>, val goalie: IcePlayer?, val box: List<IcePlayer>)
+
+/** Joueurs sur la glace et au banc des punitions au moment du relevé. */
+@Serializable
+data class OnIce(val home: IceSide, val away: IceSide)
+
+/** Présence sur la glace, en secondes depuis le début de la période. */
+@Serializable
+data class Shift(val playerId: Long, val team: String, val period: Int, val start: Int, val end: Int)
+
 /** Contestation ayant pu mener à l'annulation d'un but. */
 @Serializable
 data class Challenge(val period: Period, val time: String, val reason: String)
@@ -188,6 +211,9 @@ data class GameFeed(
     val shotsByPeriod: List<PeriodCount> = emptyList(),
     val events: List<PlayEvent> = emptyList(),
     val challenges: List<Challenge> = emptyList(),
+    val roster: List<IcePlayer> = emptyList(),
+    /** Absent à l'entracte, aux tirs de barrage et une fois le match terminé. */
+    val onIce: OnIce? = null,
 )
 
 @Serializable

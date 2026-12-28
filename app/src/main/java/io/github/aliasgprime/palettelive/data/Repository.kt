@@ -114,8 +114,14 @@ class Repository(
     }
 
     private fun realFeed(gameId: Long) =
-        // « feed3 » : les fils enregistrés avant la version 1.8 n'ont pas le nombre de joueurs sur la glace.
-        resource("feed3/$gameId", Source.NHL, GameFeed.serializer(), { feedTtl(it.game) }) { nhl.feed(gameId) }
+        // « feed4 » : les fils enregistrés avant la version 1.9 n'ont pas la formation des équipes.
+        resource("feed4/$gameId", Source.NHL, GameFeed.serializer(), { feedTtl(it.game) }) { nhl.feed(gameId) }
+
+    /** Présences d'un match terminé. */
+    fun shifts(gameId: Long) =
+        resource("shifts/$gameId", Source.NHL, ListSerializer(Shift.serializer()), {
+            if (it.isEmpty()) 10.minutes.inWholeMilliseconds else Long.MAX_VALUE
+        }) { nhl.shifts(gameId) }
 
     fun box(gameId: Long) =
         resource("box/$gameId", Source.NHL, GameBox.serializer(), { gameTtl(it.phase) }) { nhl.box(gameId) }

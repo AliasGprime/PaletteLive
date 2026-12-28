@@ -12,8 +12,9 @@ class SimulationRun(
     val speed: Int,
     refusedGoal: Boolean,
     private val startedAt: Long,
+    shifts: List<Shift> = emptyList(),
 ) {
-    private val simulation = GameSimulation(source, refusedGoal, maxOf(GameSimulation.REFUSED_VISIBLE_SECONDS, speed * 3))
+    private val simulation = GameSimulation(source, refusedGoal, maxOf(GameSimulation.REFUSED_VISIBLE_SECONDS, speed * 3), shifts)
     val gameId: Long = -source.game.id
 
     /** Moment de l'arrêt : le match reste alors figé où il en était. */

@@ -53,6 +53,12 @@ class NhlApi(private val fetcher: TextFetcher, private val base: String = BASE) 
     override suspend fun feed(gameId: Long): GameFeed =
         call("gamecenter/$gameId/play-by-play", GameDto.serializer(), PlayByPlayDto.serializer(), NhlMapper::feed)
 
+    /** Relevé officiel des présences, sur l'autre service de la LNH. Sert aux simulations. */
+    suspend fun shifts(gameId: Long): List<Shift> {
+        val body = fetcher.get("$SHIFTS?cayenneExp=gameId=$gameId")
+        return withContext(Dispatchers.Default) { NhlMapper.shifts(TolerantJson.decodeFromString(ShiftChartDto.serializer(), body)) }
+    }
+
     suspend fun box(gameId: Long): GameBox =
         call("gamecenter/$gameId/boxscore", GameDto.serializer(), BoxscoreDto.serializer(), NhlMapper::box)
 
@@ -83,5 +89,6 @@ class NhlApi(private val fetcher: TextFetcher, private val base: String = BASE) 
 
     companion object {
         const val BASE = "https://api-web.nhle.com/v1"
+        const val SHIFTS = "https://api.nhle.com/stats/rest/en/shiftcharts"
     }
 }
