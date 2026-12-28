@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Page État d'un match -->
+    <string name="goal_card_title">But %1$s!</string>
+    <string name="goal_card_score">%1$s %2$d, %3$s %4$d</string>
+    <string name="last_play">Dernier jeu</string>
+    <string name="play_seconds_ago">il y a %1$d s</string>
+    <string name="play_minutes_ago">il y a %1$d min</string>
+    <string name="momentum_live">Qui domine en ce moment</string>
+    <string name="momentum_final">Domination pendant le match</string>
+    <string name="momentum_note">Tirs tentés par tranche de 5 minutes</string>
+    <string name="momentum_recent">Tirs tentés, 5 dernières minutes</string>
+    <string name="momentum_ahead">Avantage : %1$s</string>
+    <string name="momentum_even">Jeu partagé</string>
+    <string name="momentum_a11y">%1$s : %2$d. %3$s : %4$d.</string>
+    <string name="goalie_duel">Duel des gardiens</string>
+    <string name="goalie_saves">Arrêts : %1$d sur %2$d</string>
+    <string name="goalie_no_shot">Aucun tir reçu</string>
+    <string name="on_ice_since">~%1$s</string>
+    <string name="on_ice_since_a11y">présence %1$s</string>
+    <string name="on_ice_since_note">Temps de présence approximatif, déduit des relevés aux 20 secondes.</string>
+    <string name="map_all_periods">Tout le match</string>
+</resources>

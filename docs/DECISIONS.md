@@ -62,6 +62,13 @@
   pour un match passé. Chaque nouveau point de la carte est entouré d'une onde; rien n'ondule à l'ouverture de la page.
 - **Sur la glace** : affiché seulement pendant un match, avec les données de l'appel déjà fait aux 20 secondes. En
   simulation, les joueurs viennent du relevé officiel des présences et les punitions sont calculées avec le fil du match.
+- **Domination** : tirs tentés (au but, ratés, bloqués) dans les cinq dernières minutes de jeu. L'avantage est annoncé à
+  partir de 60 % d'au moins quatre tirs. La courbe couvre vingt minutes en direct et tout le match une fois terminé.
+- **Duel des gardiens** : calculé avec le fil, sans appel de plus. Vérifié contre les chiffres officiels d'un match.
+- **Temps de présence en direct** : la LNH ne le donne pas. Il est déduit du relevé où un joueur apparaît, donc précédé
+  de « ~ » et arrondi à cinq secondes. Rien n'est affiché pour un joueur déjà présent au premier relevé.
+- **Carte du but** : une minute après l'apparition du but dans le fil (au moins huit secondes en simulation rapide). La
+  LNH change le score avant de publier le but : la carte peut suivre le score d'environ une minute.
 - **Mode muet** : Android ne permet pas de taire un canal à la demande. Les alertes passent donc par un canal « muet »
   commun, qui s'affiche et vibre sans son. Un type d'alerte déjà silencieux ou bloqué dans Android garde son canal. Le
   mode reste actif jusqu'à ce qu'on le désactive. Le haut-parleur du widget n'apparaît que si les alertes sont activées.

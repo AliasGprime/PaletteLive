@@ -39,16 +39,31 @@ import kotlinx.coroutines.launch
 /** Événements dont la source donne l'équipe et la position. */
 fun GameFeed.located(): List<PlayEvent> = events.filter { it.spot != null && it.team != null }
 
+/** Choix d'une période, dès que le match en compte deux. Zéro désigne tout le match. */
+@Composable
+private fun PeriodFilter(events: List<PlayEvent>, selected: Int, onSelect: (Int) -> Unit) {
+    val labels = LocalLabels.current
+    val periods = remember(events) { events.map { it.period }.distinct() }
+    if (periods.size < 2) return
+    ChoiceRow(listOf(0 to stringResource(R.string.map_all_periods)) + periods.map { it.number to labels.periodShort(it) }, selected, onSelect)
+}
+
+/** Une période absente, par exemple après avoir recommencé une simulation, équivaut à tout le match. */
+private fun List<PlayEvent>.inPeriod(number: Int) = filter { it.period.number == number }.ifEmpty { this }
+
 /** Patinoire de la page État. Elle ouvre la page détaillée. */
 @Composable
 fun RinkPanel(feed: GameFeed) {
     val navigator = LocalNavigator.current
-    val events = remember(feed) { feed.located() }
-    val ripples = rememberRipples(feed.game.id, events)
-    if (events.isEmpty()) return
+    val all = remember(feed) { feed.located() }
+    val ripples = rememberRipples(feed.game.id, all)
+    var period by rememberSaveable { mutableIntStateOf(0) }
+    if (all.isEmpty()) return
+    val events = remember(all, period) { all.inPeriod(period) }
     Column {
         SectionTitle(stringResource(R.string.rink_map))
-        Panel(onClick = { navigator.open(RinkRoute(feed.game.id)) }) {
+        PeriodFilter(all, period) { period = it }
+        Panel(onClick = { navigator.open(RinkRoute(feed.game.id, period)) }) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 RinkMap(feed.game, events, pluralStringResource(R.plurals.rink_a11y, events.size, events.size), ripples = ripples)
                 RinkLegend(feed.game)
@@ -64,7 +79,7 @@ fun RinkPanel(feed: GameFeed) {
 
 /** Tous les points d'un match : la carte, puis une liste repliée par équipe et par type d'événement. */
 @Composable
-fun RinkScreen(gameId: Long) {
+fun RinkScreen(gameId: Long, initialPeriod: Int = 0) {
     val container = LocalContainer.current
     val settings = LocalSettings.current
     val scope = rememberCoroutineScope()
@@ -79,8 +94,10 @@ fun RinkScreen(gameId: Long) {
     fun reload() { scope.launch { resource.refresh(force = true) } }
 
     val data = feed.data
-    val events = remember(data) { data?.located().orEmpty() }
-    val ripples = rememberRipples(gameId, events.takeIf { data != null })
+    val all = remember(data) { data?.located().orEmpty() }
+    var period by rememberSaveable { mutableIntStateOf(initialPeriod) }
+    val events = remember(all, period) { all.inPeriod(period) }
+    val ripples = rememberRipples(gameId, all.takeIf { data != null })
     fun group(event: PlayEvent) = "${event.team}/${event.kind}"
     val (shown, dimmed) = remember(events, open, hiddenTeams) {
         events.filter { it.team !in hiddenTeams }.partition { open == null || group(it) == open }
@@ -121,6 +138,12 @@ fun RinkScreen(gameId: Long) {
             }
         }
         if (pinned) stickyHeader(key = "carte") { map() } else item(key = "carte") { map() }
+        item(key = "periodes") {
+            PeriodFilter(all, period) {
+                period = it
+                picked = null
+            }
+        }
         val red = data.game.redTeam
         for (side in listOf(data.game.away, data.game.home).sortedByDescending { it.team.abbrev == red }) {
             val team = side.team

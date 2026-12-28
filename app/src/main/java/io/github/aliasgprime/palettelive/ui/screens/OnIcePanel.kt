@@ -18,9 +18,9 @@ import io.github.aliasgprime.palettelive.ui.*
 import io.github.aliasgprime.palettelive.ui.components.*
 import io.github.aliasgprime.palettelive.ui.theme.LocalRink
 
-/** Une colonne par équipe : patineurs, gardien, puis joueurs punis. Les rangées restent alignées d'une équipe à l'autre. */
+/** `times` donne le temps de présence approximatif en direct; une simulation connaît le temps exact. Une colonne par équipe : patineurs, gardien, puis joueurs punis. Les rangées restent alignées d'une équipe à l'autre. */
 @Composable
-fun OnIcePanel(feed: GameFeed) {
+fun OnIcePanel(feed: GameFeed, times: Map<Long, Int> = emptyMap()) {
     val game = feed.game
     Column {
         SectionTitle(stringResource(R.string.on_ice))
@@ -41,7 +41,7 @@ fun OnIcePanel(feed: GameFeed) {
                 fun side(home: Boolean) = if (home) ice.home else ice.away
                 fun name(home: Boolean) = (if (home) game.home else game.away).team.name
                 for (i in 0 until maxOf(ice.home.skaters.size, ice.away.skaters.size)) {
-                    Sides { home -> side(home).skaters.getOrNull(i)?.let { PlayerCell(it, name(home)) } }
+                    Sides { home -> side(home).skaters.getOrNull(i)?.let { PlayerCell(it, name(home), approximate = times[it.id]) } }
                 }
                 HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
                 Sides { home ->
@@ -56,6 +56,14 @@ fun OnIcePanel(feed: GameFeed) {
                             color = LocalRink.current.red,
                         )
                     }
+                }
+                if (times.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.on_ice_since_note),
+                        Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 val punished = maxOf(ice.home.box.size, ice.away.box.size)
                 if (punished > 0) HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
@@ -79,11 +87,14 @@ private fun Sides(cell: @Composable (home: Boolean) -> Unit) = Row(Modifier.fill
 }
 
 @Composable
-private fun PlayerCell(player: IcePlayer, team: String, role: String = LocalLabels.current.position(player.position), punished: Boolean = false) {
+private fun PlayerCell(player: IcePlayer, team: String, role: String = LocalLabels.current.position(player.position), punished: Boolean = false, approximate: Int? = null) {
     val navigator = LocalNavigator.current
     val name = player.name.ifBlank { stringResource(R.string.bench_penalty) }
     val number = player.number?.let { stringResource(R.string.on_ice_number, it) }
-    val spoken = listOfNotNull(team, name, number, role).joinToString(". ")
+    // En direct, on arrondit à cinq secondes : le relevé n'est pas plus précis.
+    val since = player.since ?: approximate?.let { it / 5 * 5 }
+    val spokenTime = since?.let { stringResource(R.string.on_ice_since_a11y, LocalLabels.current.toi(it)) }
+    val spoken = listOfNotNull(team, name, number, role, spokenTime).joinToString(". ")
     Row(
         Modifier.fillMaxWidth()
             .rowClick(player.id.takeIf { it > 0 }?.let { { navigator.player(it) } })
@@ -102,6 +113,15 @@ private fun PlayerCell(player: IcePlayer, team: String, role: String = LocalLabe
         Column(Modifier.weight(1f).clearAndSetSemantics {}) {
             Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(role, style = MaterialTheme.typography.bodySmall, color = if (punished) accent else MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (since != null) {
+            val text = LocalLabels.current.toi(since)
+            Text(
+                if (player.since != null) text else stringResource(R.string.on_ice_since, text),
+                Modifier.clearAndSetSemantics {},
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

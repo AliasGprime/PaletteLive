@@ -40,10 +40,10 @@ fun onIceAt(feed: GameFeed, shifts: List<Shift>, period: Period, second: Int): O
     val players = feed.roster.associateBy { it.id }
     fun side(team: String): IceSide {
         val on = shifts.filter { it.team == team && it.period == period.number && second in it.start until it.end }
-            .mapNotNull { players[it.playerId] }.distinct()
+            .mapNotNull { players[it.playerId]?.copy(since = second - it.start) }.distinctBy { it.id }
         return IceSide(
             skaters = on.filter { it.position != "G" }.inIceOrder(),
-            goalie = on.firstOrNull { it.position == "G" },
+            goalie = on.firstOrNull { it.position == "G" }?.copy(since = null),
             box = penaltyBox(feed, team, period, second),
         )
     }
@@ -59,10 +59,9 @@ fun OnIce.withMissingBox(feed: GameFeed): OnIce {
     val game = feed.game
     val period = game.period ?: return this
     val left = game.clock?.seconds ?: return this
-    val full = if (period.type == PeriodType.OT && game.type != GameType.PLAYOFF) 300 else 1200
     // Un gardien retiré ajoute un patineur.
     fun strength(side: IceSide) = side.skaters.size - if (side.goalie == null) 1 else 0
     fun fix(side: IceSide, other: IceSide, team: String) =
-        if (side.box.isNotEmpty() || strength(side) >= strength(other)) side else side.copy(box = penaltyBox(feed, team, period, full - left))
+        if (side.box.isNotEmpty() || strength(side) >= strength(other)) side else side.copy(box = penaltyBox(feed, team, period, game.periodLength() - left))
     return copy(home = fix(home, away, game.home.team.abbrev), away = fix(away, home, game.away.team.abbrev))
 }

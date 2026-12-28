@@ -183,6 +183,8 @@ data class IcePlayer(
     val position: String = "",
     /** Secondes de punition qui restent. */
     val remaining: Int? = null,
+    /** Secondes de jeu depuis son arrivée sur la glace, si la source le dit. */
+    val since: Int? = null,
 )
 
 @Serializable

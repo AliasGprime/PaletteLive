@@ -43,7 +43,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object LeagueDayRoute
 @Serializable data class TeamRoute(val abbrev: String)
 @Serializable data class GameRoute(val id: Long)
-@Serializable data class RinkRoute(val id: Long)
+@Serializable data class RinkRoute(val id: Long, val period: Int = 0)
 
 private data class Tab(val route: Any, val type: KClass<*>, @param:StringRes val label: Int, @param:DrawableRes val icon: Int)
 
@@ -130,7 +130,7 @@ fun AppRoot(requestedGame: Long?, onGameOpened: () -> Unit, openWeb: (String) ->
                 composable<TeamRoute> { TeamScreen(it.toRoute<TeamRoute>().abbrev) }
                 composable<SettingsRoute> { SettingsScreen(alerts = { AlertsPanel() }, simulator = { SimulatorPanel() }) }
                 composable<ReliabilityRoute> { ReliabilityScreen() }
-                composable<RinkRoute> { RinkScreen(it.toRoute<RinkRoute>().id) }
+                composable<RinkRoute> { entry -> entry.toRoute<RinkRoute>().let { RinkScreen(it.id, it.period) } }
                 composable<GameRoute> { GameScreen(it.toRoute<GameRoute>().id) }
             }
         }

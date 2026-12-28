@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.aliasgprime.palettelive.R
 import io.github.aliasgprime.palettelive.data.Loaded
+import io.github.aliasgprime.palettelive.logic.IceTracker
 import io.github.aliasgprime.palettelive.logic.ZoneTime
 import io.github.aliasgprime.palettelive.logic.teamStats
 import io.github.aliasgprime.palettelive.logic.zoneTime
@@ -57,6 +58,10 @@ fun GameScreen(gameId: Long) {
         Loaded((source.data ?: GameRail()).copy(phase = null, stats = stats, seasonSeries = emptyList()))
     }
     val box = if (real && started) repository.box(gameId).collect() else Loaded()
+
+    val freshGoal = rememberFreshGoal(gameId, feed.data, simulation?.speed.takeIf { !real })
+    val tracker = remember(gameId) { IceTracker() }
+    val iceTimes = remember(feed.data) { if (real) feed.data?.let(tracker::update).orEmpty() else emptyMap() }
 
     fun reload() {
         scope.launch { repository.feed(gameId).refresh(force = true) }
@@ -122,7 +127,11 @@ fun GameScreen(gameId: Long) {
                     )
                 }
                 when (tab) {
-                    GameTab.STATE -> stateItems(data, box, rail, real)
+                    GameTab.STATE -> {
+                        freshGoal?.let { item(key = "but") { GoalCard(data, it) } }
+                        if (data.game.phase.isLive) item(key = "dernier-jeu") { LastPlayPanel(data, feed.fetchedAt) }
+                        stateItems(data, box, rail, real, iceTimes)
+                    }
                     GameTab.SUMMARY -> summaryItems(data, summary.data?.stars.orEmpty())
                     GameTab.PLAYS -> playItems(data)
                 }
@@ -337,11 +346,13 @@ private fun PenaltiesPanel(feed: GameFeed) {
     }
 }
 
-private fun LazyListScope.stateItems(feed: GameFeed, box: Loaded<GameBox>, rail: Loaded<GameRail>, real: Boolean) {
+private fun LazyListScope.stateItems(feed: GameFeed, box: Loaded<GameBox>, rail: Loaded<GameRail>, real: Boolean, iceTimes: Map<Long, Int>) {
     val game = feed.game
     item(key = "patinoire") { RinkPanel(feed) }
+    item(key = "domination") { MomentumPanel(feed) }
     item(key = "stats-equipe") { TeamStatsPanel(feed, rail.data?.stats.orEmpty()) }
-    if (game.phase.isLive && game.period?.type != PeriodType.SO) item(key = "sur-la-glace") { OnIcePanel(feed) }
+    if (game.phase.isLive && game.period?.type != PeriodType.SO) item(key = "sur-la-glace") { OnIcePanel(feed, iceTimes) }
+    item(key = "gardiens") { GoalieDuelPanel(feed) }
     // La source ne donne que les statistiques du moment présent, impossibles à rejouer minute par minute.
     if (!real) {
         item(key = "stats-joueurs") { Message(stringResource(R.string.simulation_no_players)) }
