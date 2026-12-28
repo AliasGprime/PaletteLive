@@ -102,7 +102,8 @@ class Repository(
     }
 
     private fun realFeed(gameId: Long) =
-        resource("feed/$gameId", Source.NHL, GameFeed.serializer(), { feedTtl(it.game) }) { nhl.feed(gameId) }
+        // « feed2 » : les fils enregistrés avant la version 1.5 n'ont pas la position des événements.
+        resource("feed2/$gameId", Source.NHL, GameFeed.serializer(), { feedTtl(it.game) }) { nhl.feed(gameId) }
 
     fun box(gameId: Long) =
         resource("box/$gameId", Source.NHL, GameBox.serializer(), { gameTtl(it.phase) }) { nhl.box(gameId) }

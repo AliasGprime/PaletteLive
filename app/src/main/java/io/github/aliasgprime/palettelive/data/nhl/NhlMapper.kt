@@ -198,6 +198,9 @@ object NhlMapper {
                 ),
                 otherPlayer = name(d.blockingPlayerId ?: d.hitteePlayerId ?: d.losingPlayerId ?: d.drawnByPlayerId),
                 reason = d.descKey ?: d.reason,
+                spot = if (inShootout) null else spot(play.homeTeamDefendingSide, d.xCoord, d.yCoord),
+                shotType = d.shotType,
+                goalie = name(d.goalieInNetId),
             )
         }
         return GameFeed(
@@ -210,6 +213,13 @@ object NhlMapper {
             events = events,
             challenges = challenges,
         )
+    }
+
+    private fun spot(homeSide: String?, x: Float?, y: Float?): Spot? = when {
+        x == null || y == null -> null
+        homeSide == "right" -> Spot(x, y)
+        homeSide == "left" -> Spot(-x, -y)
+        else -> null
     }
 
     fun shortName(first: String, last: String): String =

@@ -168,6 +168,9 @@ data class PlayDetailsDto(
     val duration: Int? = null,
     val reason: String? = null,
     val secondaryReason: String? = null,
+    val xCoord: Float? = null,
+    val yCoord: Float? = null,
+    val shotType: String? = null,
 )
 
 @Serializable
@@ -176,6 +179,7 @@ data class PlayDto(
     val periodDescriptor: PeriodDto = PeriodDto(),
     val timeInPeriod: String = "",
     val situationCode: String? = null,
+    val homeTeamDefendingSide: String? = null,
     val typeDescKey: String = "",
     val sortOrder: Int = 0,
     val details: PlayDetailsDto? = null,

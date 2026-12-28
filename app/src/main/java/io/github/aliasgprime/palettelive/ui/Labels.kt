@@ -84,6 +84,8 @@ class Labels(private val res: Resources) {
 
     fun percent(ratio: Double): String = res.getString(R.string.percent, decimal(ratio * 100, 1))
 
+    fun percent(whole: Int): String = res.getString(R.string.percent, "$whole")
+
     fun toi(seconds: Int): String = "%d:%02d".format(Locale.ROOT, seconds / 60, seconds % 60)
 
     fun season(season: Int): String = "$season".let { if (it.length == 8) "${it.take(4)}-${it.drop(4)}" else it }
@@ -308,6 +310,61 @@ class Labels(private val res: Resources) {
             else -> R.string.ev_other
         },
     )
+
+    /** Nom d'un groupe d'événements sur la page de la patinoire. */
+    fun eventGroup(kind: String): String = when (kind) {
+        "goal" -> R.string.scoring
+        "shot-on-goal" -> R.string.group_saved
+        "missed-shot" -> R.string.group_missed
+        "blocked-shot" -> R.string.group_blocked
+        "faceoff" -> R.string.stat_faceoff
+        "hit" -> R.string.stat_hits
+        "giveaway" -> R.string.stat_giveaways
+        "takeaway" -> R.string.stat_takeaways
+        "penalty" -> R.string.penalties
+        else -> null
+    }?.let(res::getString) ?: event(kind)
+
+    /** Ce que la source précise sur un événement : type de tir, gardien, joueur touché, motif. */
+    fun eventDetail(event: PlayEvent, goals: List<Goal>): String {
+        fun with(id: Int, name: String?) = name?.let { res.getString(id, it) }
+        val shot = event.shotType?.let(::shotType)
+        val parts = when (event.kind) {
+            "goal" -> {
+                val goal = goals.firstOrNull { it.eventId == event.eventId }
+                listOf(shot, goal?.let(::assists), goal?.let(::goalNote))
+            }
+            "shot-on-goal" -> listOf(shot, with(R.string.detail_saved, event.goalie))
+            "missed-shot", "failed-shot-attempt" -> listOf(shot, event.reason?.let(::miss))
+            "blocked-shot" -> listOf(with(R.string.detail_blocked, event.otherPlayer))
+            "hit" -> listOf(with(R.string.detail_against, event.otherPlayer))
+            "faceoff" -> listOf(with(R.string.detail_against, event.otherPlayer))
+            "penalty" -> listOf(event.reason?.let(::penalty), with(R.string.penalty_drawn, event.otherPlayer))
+            else -> emptyList()
+        }
+        return parts.filterNot { it.isNullOrBlank() }.joinToString(" · ")
+    }
+
+    private fun shotType(key: String): String? = when (key) {
+        "wrist" -> R.string.shot_wrist
+        "snap" -> R.string.shot_snap
+        "slap" -> R.string.shot_slap
+        "backhand" -> R.string.shot_backhand
+        "tip-in", "deflected" -> R.string.shot_deflected
+        "wrap-around" -> R.string.shot_wrap
+        "between-legs" -> R.string.shot_between_legs
+        "bat", "poke" -> R.string.shot_poke
+        else -> null
+    }?.let(res::getString)
+
+    private fun miss(reason: String): String? = when {
+        reason.startsWith("wide") || reason.startsWith("high-and-wide") -> R.string.miss_wide
+        reason == "above-crossbar" -> R.string.miss_over
+        reason.endsWith("post") -> R.string.miss_post
+        reason == "hit-crossbar" -> R.string.miss_crossbar
+        reason == "short" -> R.string.miss_short
+        else -> null
+    }?.let(res::getString)
 
     fun stoppage(reason: String): String? = when {
         reason == "icing" -> R.string.st_icing

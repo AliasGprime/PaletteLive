@@ -76,4 +76,44 @@
     <string name="pen_unsportsmanlike">Conduite antisportive</string>
     <string name="pen_checking_behind">Mise en échec par derrière</string>
     <string name="pen_penalty_shot">Tir de pénalité</string>
+
+    <!-- Carte du match -->
+    <string name="rink_map">Carte du match</string>
+    <string name="rink_open">Touchez la patinoire pour voir le détail de chaque point.</string>
+    <string name="rink_hint">Touchez un point, ou une catégorie de la liste, pour l’isoler sur la carte.</string>
+    <string name="rink_empty">Aucun événement à placer sur la glace pour le moment.</string>
+    <string name="rink_team">%1$s · %2$d</string>
+    <string name="rink_selected">choisi</string>
+    <string name="rink_note">Le visiteur est toujours à gauche et l’équipe locale à droite, même si les équipes changent de côté à chaque période. Un tir bloqué est placé à l’endroit où il a été bloqué. Les tirs de barrage n’y sont pas.</string>
+    <string name="expanded">ouvert</string>
+    <string name="collapsed">fermé</string>
+    <plurals name="rink_a11y">
+        <item quantity="one">Patinoire, %1$d événement placé sur la glace</item>
+        <item quantity="many">Patinoire, %1$d événements placés sur la glace</item>
+        <item quantity="other">Patinoire, %1$d événements placés sur la glace</item>
+    </plurals>
+    <string name="group_saved">Tirs arrêtés par le gardien</string>
+    <string name="group_missed">Tirs ratés</string>
+    <string name="group_blocked">Tirs tentés, mais bloqués</string>
+    <string name="detail_saved">arrêté par %1$s</string>
+    <string name="detail_blocked">bloqué par %1$s</string>
+    <string name="detail_against">contre %1$s</string>
+
+    <string name="shot_wrist">Tir des poignets</string>
+    <string name="shot_snap">Tir rapide</string>
+    <string name="shot_slap">Lancer frappé</string>
+    <string name="shot_backhand">Tir du revers</string>
+    <string name="shot_deflected">Déviation</string>
+    <string name="shot_wrap">Tour du filet</string>
+    <string name="shot_between_legs">Tir entre les jambes</string>
+    <string name="shot_poke">Rondelle poussée ou frappée au vol</string>
+    <string name="miss_wide">à côté du filet</string>
+    <string name="miss_over">par-dessus le filet</string>
+    <string name="miss_post">sur le poteau</string>
+    <string name="miss_crossbar">sur la barre horizontale</string>
+    <string name="miss_short">trop court</string>
+    <string name="zone_time">Temps de la rondelle par zone (estimation)</string>
+    <string name="zone_time_wait">L’estimation arrive après quelques minutes de jeu.</string>
+    <string name="zone_of">Zone %1$s</string>
+    <string name="zone_neutral">Centre</string>
 </resources>

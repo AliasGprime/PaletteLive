@@ -31,6 +31,7 @@ Les nouvelles versions s'installent par-dessus l'ancienne, sans perdre vos régl
 - **Nouvelles** de plusieurs médias, ouvertes sur leur site.
 - **Alertes**, chacune au choix : rappel avant le match, début, but des Canadiens, but de l'adversaire (marqueur, passeurs, score) et résultat final. Un but refusé corrige l'alerte déjà affichée. Chaque alerte a son propre son, au choix. Un mode muet coupe les sons sans perdre les alertes, depuis les réglages ou le widget.
 - **Délai anti-divulgâcheur** de 0 à 120 secondes, pour que les alertes ne devancent pas la télé.
+- **Carte du match** : chaque tir, but, mise en échec, mise au jeu, revirement et punition placé sur une patinoire, avec le détail par équipe, et le temps estimé de la rondelle dans chaque zone.
 - **Widget** petit ou moyen : visible les jours de match, de midi à la fin du match, avec l'heure et les équipes, puis le score en direct. Invisible le reste du temps.
 - **Simulateur** qui rejoue le dernier match en accéléré pour tout essayer.
 - **Mode sans score** : rien ne trahit le résultat tant que vous ne choisissez pas de le voir.

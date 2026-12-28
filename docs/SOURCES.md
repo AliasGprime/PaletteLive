@@ -32,6 +32,11 @@ Un match terminé et officiel n'est jamais rechargé.
   `gameScheduleState` : `OK`, `PPD`, `SUSP`, `CNCL`, `TBD`.
 - `teamAbbrev` est tantôt un texte, tantôt un objet selon le point d'accès.
 - Le fil ne donne que les identifiants des joueurs ; les noms viennent de `rosterSpots` dans la même réponse.
+- `xCoord` et `yCoord` donnent la position en pieds à partir du centre (±100, ±42,5). `homeTeamDefendingSide` (`left` ou
+  `right`) dit de quel côté l'équipe locale défend. Un tir bloqué est placé là où il a été bloqué et appartient au tireur.
+  Vérifié sur 618 matchs le 28 décembre 2026 : ces champs y sont toujours.
+- `edge/team-zone-time-details/{équipe}/now` donne le temps par zone, mais en moyenne de saison seulement. L'application ne
+  l'appelle pas : il a servi à vérifier l'estimation par match (voir DECISIONS.md).
 - `situationCode` : gardien visiteur, patineurs visiteurs, patineurs locaux, gardien local.
 - Tirs de barrage : chaque but réussi est un événement `goal` de la période `SO`, sans changer le pointage.
 - Un but refusé disparaît du fil et un arrêt de jeu apparaît avec un motif comme `chlg-hm-off-side`.

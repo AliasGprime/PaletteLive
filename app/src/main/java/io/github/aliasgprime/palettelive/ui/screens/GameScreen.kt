@@ -20,6 +20,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.aliasgprime.palettelive.R
 import io.github.aliasgprime.palettelive.data.Loaded
+import io.github.aliasgprime.palettelive.logic.ZoneTime
+import io.github.aliasgprime.palettelive.logic.zoneTime
 import io.github.aliasgprime.palettelive.model.*
 import io.github.aliasgprime.palettelive.ui.*
 import io.github.aliasgprime.palettelive.ui.components.*
@@ -109,7 +111,7 @@ fun GameScreen(gameId: Long) {
                 }
                 when (tab) {
                     GameTab.SUMMARY -> summaryItems(data, summary.data?.stars.orEmpty())
-                    GameTab.STATS -> statItems(data.game, box, rail)
+                    GameTab.STATS -> statItems(data, box, rail, real)
                     GameTab.PLAYS -> playItems(data)
                 }
             } else {
@@ -323,8 +325,12 @@ private fun PenaltiesPanel(feed: GameFeed) {
     }
 }
 
-private fun LazyListScope.statItems(game: Game, box: Loaded<GameBox>, rail: Loaded<GameRail>) {
-    rail.data?.stats?.takeIf { it.isNotEmpty() }?.let { stats -> item(key = "stats-equipe") { TeamStatsPanel(game, stats) } }
+private fun LazyListScope.statItems(feed: GameFeed, box: Loaded<GameBox>, rail: Loaded<GameRail>, real: Boolean) {
+    val game = feed.game
+    item(key = "patinoire") { RinkPanel(feed) }
+    item(key = "stats-equipe") { TeamStatsPanel(feed, rail.data?.stats.orEmpty()) }
+    // Une simulation n'a pas de statistiques de joueurs.
+    if (!real) return
     val data = box.data
     if (data == null) {
         item(key = "stats-attente") {
@@ -339,7 +345,9 @@ private fun LazyListScope.statItems(game: Game, box: Loaded<GameBox>, rail: Load
 }
 
 @Composable
-private fun TeamStatsPanel(game: Game, stats: List<TeamStat>) {
+private fun TeamStatsPanel(feed: GameFeed, stats: List<TeamStat>) {
+    val game = feed.game
+    val zones = remember(feed) { zoneTime(feed.events) }
     val labels = LocalLabels.current
     val rink = LocalRink.current
     Column {
@@ -350,6 +358,7 @@ private fun TeamStatsPanel(game: Game, stats: List<TeamStat>) {
                     Text(game.away.team.abbrev, style = MaterialTheme.typography.titleMedium)
                     Text(game.home.team.abbrev, style = MaterialTheme.typography.titleMedium)
                 }
+                ZoneTimeRow(game, zones)
                 for (stat in stats) {
                     val name = labels.teamStat(stat.category) ?: continue
                     val percent = stat.category == "faceoffWinningPctg"
@@ -374,6 +383,51 @@ private fun TeamStatsPanel(game: Game, stats: List<TeamStat>) {
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Où la rondelle s'est trouvée : zone du visiteur, centre, zone de l'équipe locale. */
+@Composable
+private fun ZoneTimeRow(game: Game, zones: ZoneTime?) {
+    val labels = LocalLabels.current
+    val rink = LocalRink.current
+    val title = stringResource(R.string.zone_time)
+    val names = listOf(
+        stringResource(R.string.zone_of, labels.ofTeam(game.away.team.abbrev, game.away.team.name)),
+        stringResource(R.string.zone_neutral),
+        stringResource(R.string.zone_of, labels.ofTeam(game.home.team.abbrev, game.home.team.name)),
+    )
+    val values = zones?.let { listOf(it.away, it.neutral, it.home) }
+    val spoken = values?.let { v -> title + ". " + names.zip(v).joinToString(". ") { (n, p) -> "$n : ${labels.percent(p)}" } }
+    Column(if (spoken == null) Modifier else Modifier.clearAndSetSemantics { contentDescription = spoken }) {
+        Text(title, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        if (values == null) {
+            Text(
+                stringResource(R.string.zone_time_wait),
+                Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            return@Column
+        }
+        val aligns = listOf(TextAlign.Start, TextAlign.Center, TextAlign.End)
+        Row(Modifier.fillMaxWidth()) {
+            for (i in 0..2) {
+                Column(Modifier.weight(1f)) {
+                    Text(labels.percent(values[i]), Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium, textAlign = aligns[i])
+                    Text(names[i], Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, textAlign = aligns[i])
+                }
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        val awayColor = if (game.redTeam == game.away.team.abbrev) rink.red else rink.blueLine
+        val homeColor = if (game.redTeam == game.home.team.abbrev) rink.red else rink.blueLine
+        Row(Modifier.fillMaxWidth().height(10.dp).clip(MaterialTheme.shapes.small), Arrangement.spacedBy(2.dp)) {
+            for ((value, color) in values.zip(listOf(awayColor, MaterialTheme.colorScheme.outline, homeColor))) {
+                if (value > 0) Box(Modifier.weight(value.toFloat()).fillMaxHeight().background(color))
             }
         }
     }

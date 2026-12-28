@@ -148,6 +148,13 @@ data class ShootoutAttempt(val team: String, val player: String?, val scored: Bo
 @Serializable
 data class PeriodCount(val period: Period, val home: Int, val away: Int)
 
+/**
+ * Position sur la glace, en pieds à partir du centre. Le visiteur défend toujours à gauche (`x` négatif) et l'équipe
+ * locale à droite, comme au tableau indicateur, même si les équipes changent de côté à chaque période.
+ */
+@Serializable
+data class Spot(val x: Float, val y: Float)
+
 @Serializable
 data class PlayEvent(
     val eventId: Int,
@@ -158,6 +165,10 @@ data class PlayEvent(
     val player: String? = null,
     val otherPlayer: String? = null,
     val reason: String? = null,
+    /** Absente pour un arrêt de jeu, un changement de période ou un tir de barrage. */
+    val spot: Spot? = null,
+    val shotType: String? = null,
+    val goalie: String? = null,
 )
 
 /** Contestation ayant pu mener à l'annulation d'un but. */

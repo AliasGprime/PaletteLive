@@ -1,0 +1,215 @@
+package io.github.aliasgprime.palettelive.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
+import io.github.aliasgprime.palettelive.R
+import io.github.aliasgprime.palettelive.model.*
+import io.github.aliasgprime.palettelive.ui.*
+import io.github.aliasgprime.palettelive.ui.components.*
+import kotlinx.coroutines.launch
+
+/** Événements dont la source donne l'équipe et la position. */
+fun GameFeed.located(): List<PlayEvent> = events.filter { it.spot != null && it.team != null }
+
+/** Patinoire de la page Statistiques. Elle ouvre la page détaillée. */
+@Composable
+fun RinkPanel(feed: GameFeed) {
+    val navigator = LocalNavigator.current
+    val events = remember(feed) { feed.located() }
+    if (events.isEmpty()) return
+    Column {
+        SectionTitle(stringResource(R.string.rink_map))
+        Panel(onClick = { navigator.open(RinkRoute(feed.game.id)) }) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                RinkMap(feed.game, events, pluralStringResource(R.plurals.rink_a11y, events.size, events.size))
+                RinkLegend(feed.game)
+                Text(
+                    stringResource(R.string.rink_open),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+/** Tous les points d'un match : la carte, puis une liste repliée par équipe et par type d'événement. */
+@Composable
+fun RinkScreen(gameId: Long) {
+    val container = LocalContainer.current
+    val settings = LocalSettings.current
+    val scope = rememberCoroutineScope()
+    val resource = container.repository.feed(gameId)
+    val feed = resource.collect()
+    // Groupe ouvert (« MTL/goal ») et événement choisi.
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    var picked by rememberSaveable { mutableStateOf<Int?>(null) }
+    fun reload() { scope.launch { resource.refresh(force = true) } }
+
+    val data = feed.data
+    val events = remember(data) { data?.located().orEmpty() }
+    fun group(event: PlayEvent) = "${event.team}/${event.kind}"
+    val (shown, dimmed) = remember(events, open) { events.partition { open == null || group(it) == open } }
+    val selected = shown.firstOrNull { it.eventId == picked }
+    // En mode paysage, une carte fixe couvrirait toute la liste.
+    val pinned = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } >= 600.dp
+
+    RefreshableList(refreshing = false, onRefresh = ::reload) {
+        if (data == null) {
+            item { LoadedContent(feed, ::reload) {} }
+            return@RefreshableList
+        }
+        if (settings.hides(data.game)) {
+            item { Message(stringResource(R.string.section_hidden)) }
+            return@RefreshableList
+        }
+        if (events.isEmpty()) {
+            item { Message(stringResource(R.string.rink_empty)) }
+            return@RefreshableList
+        }
+        val map: @Composable () -> Unit = {
+            Column(
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(bottom = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                RinkMap(
+                    data.game, shown, pluralStringResource(R.plurals.rink_a11y, shown.size, shown.size),
+                    Modifier.widthIn(max = 560.dp), dimmed, selected,
+                ) { picked = it.eventId }
+                RinkLegend(data.game, Modifier.widthIn(max = 560.dp))
+                Caption(data, selected)
+            }
+        }
+        if (pinned) stickyHeader(key = "carte") { map() } else item(key = "carte") { map() }
+        val red = data.game.redTeam
+        for (side in listOf(data.game.away, data.game.home).sortedByDescending { it.team.abbrev == red }) {
+            val team = side.team
+            val mine = events.filter { it.team == team.abbrev }
+            item(key = team.abbrev) {
+                TeamEvents(data, team, mine, open, picked, {
+                    open = if (open == it) null else it
+                    picked = null
+                }) { picked = if (picked == it.eventId) null else it.eventId }
+            }
+        }
+        item(key = "note") {
+            Text(
+                stringResource(R.string.rink_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        item(key = "age") { DataAge(feed) }
+    }
+}
+
+/** Deux lignes réservées : choisir un point ne fait pas sauter la liste. */
+@Composable
+private fun Caption(feed: GameFeed, event: PlayEvent?) {
+    val labels = LocalLabels.current
+    Column(Modifier.fillMaxWidth().heightIn(min = 44.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+        if (event == null) {
+            Text(
+                stringResource(R.string.rink_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            Text(
+                listOfNotNull(labels.event(event.kind), event.player ?: event.team).joinToString(" · "),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                listOf(labels.periodShort(event.period), event.time, labels.eventDetail(event, feed.goals)).filter { it.isNotBlank() }.joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TeamEvents(
+    feed: GameFeed,
+    team: Team,
+    events: List<PlayEvent>,
+    open: String?,
+    picked: Int?,
+    onOpen: (String) -> Unit,
+    onPick: (PlayEvent) -> Unit,
+) {
+    val labels = LocalLabels.current
+    val groups = remember(events) {
+        events.groupBy { it.kind }.toList().sortedBy { (kind, _) -> ORDER.indexOf(kind).let { if (it < 0) ORDER.size else it } }
+    }
+    val expanded = stringResource(R.string.expanded)
+    val collapsed = stringResource(R.string.collapsed)
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TeamPoint(team.abbrev == feed.game.redTeam)
+            SectionTitle(stringResource(R.string.rink_team, team.name, events.size))
+        }
+        Panel {
+            groups.forEachIndexed { index, (kind, list) ->
+                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                val key = "${team.abbrev}/$kind"
+                val isOpen = key == open
+                Row(
+                    Modifier.fillMaxWidth().rowClick { onOpen(key) }
+                        .semantics(mergeDescendants = true) { stateDescription = if (isOpen) expanded else collapsed }
+                        .heightIn(min = 48.dp).padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(labels.eventGroup(kind), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                    Text("${list.size}", style = MaterialTheme.typography.titleMedium)
+                    Text(if (isOpen) "−" else "+", Modifier.width(14.dp).clearAndSetSemantics {}, style = MaterialTheme.typography.titleMedium)
+                }
+                if (isOpen) list.forEach { Entry(feed, it, it.eventId == picked) { onPick(it) } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Entry(feed: GameFeed, event: PlayEvent, selected: Boolean, onClick: () -> Unit) {
+    val labels = LocalLabels.current
+    val state = if (selected) stringResource(R.string.rink_selected) else ""
+    Row(
+        Modifier.fillMaxWidth()
+            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh)
+            .rowClick(onClick)
+            .semantics(mergeDescendants = true) { stateDescription = state }
+            .heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text("${labels.periodShort(event.period)} ${event.time}", Modifier.widthIn(min = 64.dp), style = MaterialTheme.typography.bodySmall)
+        Column(Modifier.weight(1f)) {
+            Text(event.player ?: stringResource(R.string.bench_penalty).takeIf { event.kind == "penalty" } ?: labels.event(event.kind), style = MaterialTheme.typography.titleSmall)
+            val detail = labels.eventDetail(event, feed.goals)
+            if (detail.isNotEmpty()) {
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+private val ORDER = listOf(
+    "goal", "shot-on-goal", "missed-shot", "blocked-shot", "faceoff", "hit", "giveaway", "takeaway", "penalty",
+)
