@@ -39,7 +39,7 @@ Les nouvelles versions s'installent par-dessus l'ancienne, sans perdre vos régl
 
 ## Sources des données
 
-Les matchs, classements et statistiques viennent de l'API Web publique de la LNH, les nouvelles des fils RSS des médias, les blessés et les transactions d'ESPN. Aucune donnée n'est inventée : si une source est en panne, l'application le dit. Le détail se trouve dans [docs/SOURCES.md](docs/SOURCES.md).
+Les matchs, classements et statistiques viennent de l'API Web publique de la LNH, les nouvelles des fils RSS des médias, les blessés et les transactions d'ESPN, le graphique des paris de Polymarket. Aucune donnée n'est inventée : si une source est en panne, l'application le dit. Le détail se trouve dans [docs/SOURCES.md](docs/SOURCES.md).
 
 ## Vie privée
 

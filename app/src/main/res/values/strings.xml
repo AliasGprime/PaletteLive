@@ -338,5 +338,5 @@
     <string name="legal">Avis légal</string>
     <string name="legal_body">Projet de partisan, non officiel. PaletteLive n’est ni affilié à la Ligue nationale de hockey ou aux Canadiens de Montréal, ni approuvé par eux. Les noms, logos et marques appartiennent à leurs propriétaires respectifs. Les logos et photos sont chargés à l’exécution depuis les serveurs de la LNH et ne sont pas inclus dans l’application.</string>
     <string name="privacy">Confidentialité</string>
-    <string name="privacy_body">Aucun compte, aucune publicité et aucun pistage. Vos réglages restent sur votre téléphone. L’application communique directement avec les sources de données (LNH, ESPN, médias et GitHub), qui voient votre adresse IP comme n’importe quel site Web.</string>
+    <string name="privacy_body">Aucun compte, aucune publicité et aucun pistage. Vos réglages restent sur votre téléphone. L’application communique directement avec les sources de données (LNH, ESPN, Polymarket, médias et GitHub), qui voient votre adresse IP comme n’importe quel site Web.</string>
 </resources>

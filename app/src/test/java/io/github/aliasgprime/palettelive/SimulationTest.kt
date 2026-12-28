@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.aliasgprime.palettelive.data.Repository
 import io.github.aliasgprime.palettelive.data.other.EspnApi
 import io.github.aliasgprime.palettelive.data.other.NewsFeeds
+import io.github.aliasgprime.palettelive.data.other.PolymarketApi
 import io.github.aliasgprime.palettelive.data.store.AppDatabase
 import io.github.aliasgprime.palettelive.live.SIMULATION_SPEEDS
 import io.github.aliasgprime.palettelive.live.SimulationRun
@@ -109,7 +110,7 @@ class SimulationTest {
         val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
         var now = 0L
         val espn = EspnApi(Fixtures.fetcher)
-        val repository = Repository(Fixtures.api, NewsFeeds(Fixtures.fetcher), espn, espn, db.dao()) { now }
+        val repository = Repository(Fixtures.api, NewsFeeds(Fixtures.fetcher), espn, espn, PolymarketApi(Fixtures.fetcher), db.dao()) { now }
         val first = SimulationRun(source, 60, false, 0)
         repository.simulate(first)
         assertSame(first, repository.simulation.value)

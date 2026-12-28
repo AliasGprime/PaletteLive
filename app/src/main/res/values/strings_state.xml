@@ -20,4 +20,13 @@
     <string name="on_ice_since_a11y">présence %1$s</string>
     <string name="on_ice_since_note">Temps de présence approximatif, déduit des relevés aux 20 secondes.</string>
     <string name="map_all_periods">Tout le match</string>
+
+    <!-- Paris -->
+    <string name="source_bets">Paris</string>
+    <string name="bets_title">Paris sur le match</string>
+    <string name="bets_credit">Chances de gagner selon les paris. Source : Polymarket.</string>
+    <string name="bets_none">Polymarket n’a pas de paris sur ce match.</string>
+    <string name="bets_wait">Le graphique apparaîtra dès les premiers paris.</string>
+    <string name="bets_simulation">Les paris s’affichent seulement pour un vrai match : Polymarket n’en a pas pour une simulation.</string>
+    <string name="bets_a11y">Chances de gagner selon les paris, %1$s : %2$s au début, %3$s à la fin de la courbe.</string>
 </resources>

@@ -198,6 +198,14 @@ data class OnIce(val home: IceSide, val away: IceSide)
 @Serializable
 data class Shift(val playerId: Long, val team: String, val period: Int, val start: Int, val end: Int)
 
+/** Chances de gagner du visiteur, de 0 à 1; celles de l'équipe locale sont le reste. */
+@Serializable
+data class BetPoint(val at: Long, val away: Float)
+
+/** `found` est faux si aucun marché n'existe pour ce match. */
+@Serializable
+data class GameBets(val found: Boolean = false, val points: List<BetPoint> = emptyList())
+
 /** Contestation ayant pu mener à l'annulation d'un but. */
 @Serializable
 data class Challenge(val period: Period, val time: String, val reason: String)

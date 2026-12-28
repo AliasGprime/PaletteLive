@@ -11,6 +11,7 @@ import io.github.aliasgprime.palettelive.data.Repository
 import io.github.aliasgprime.palettelive.data.nhl.NhlApi
 import io.github.aliasgprime.palettelive.data.other.EspnApi
 import io.github.aliasgprime.palettelive.data.other.NewsFeeds
+import io.github.aliasgprime.palettelive.data.other.PolymarketApi
 import io.github.aliasgprime.palettelive.data.other.UpdateChecker
 import io.github.aliasgprime.palettelive.data.other.UpdateInstaller
 import io.github.aliasgprime.palettelive.data.store.AppDatabase
@@ -38,7 +39,7 @@ class AppContainer(context: Context) {
     val dao = AppDatabase.open(context).dao()
     val settings = SettingsStore(context)
     private val espn = EspnApi(fetcher)
-    val repository = Repository(NhlApi(fetcher, BuildConfig.NHL_API), NewsFeeds(fetcher), espn, espn, dao)
+    val repository = Repository(NhlApi(fetcher, BuildConfig.NHL_API), NewsFeeds(fetcher), espn, espn, PolymarketApi(fetcher), dao)
     val updates = UpdateChecker(fetcher)
     val installer = UpdateInstaller(context, http, scope)
     val labels = Labels(context.resources)

@@ -117,6 +117,7 @@ private fun SourcesPanel() {
                             when (source) {
                                 Source.NHL -> R.string.source_nhl
                                 Source.NEWS -> R.string.source_news
+                                Source.BETS -> R.string.source_bets
                                 Source.INJURIES -> R.string.source_injuries
                                 Source.TRANSACTIONS -> R.string.source_transactions
                             },

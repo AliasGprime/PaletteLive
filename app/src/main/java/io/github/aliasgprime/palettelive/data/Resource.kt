@@ -17,7 +17,7 @@ import kotlinx.serialization.KSerializer
 
 enum class LoadError { OFFLINE, SERVER, FORMAT }
 
-enum class Source { NHL, NEWS, INJURIES, TRANSACTIONS }
+enum class Source { NHL, NEWS, INJURIES, TRANSACTIONS, BETS }
 
 data class Loaded<T>(
     val data: T? = null,

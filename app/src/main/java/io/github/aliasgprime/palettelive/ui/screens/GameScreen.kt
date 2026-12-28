@@ -138,7 +138,7 @@ fun GameScreen(gameId: Long) {
             } else {
                 item(key = "avant") { Message(stringResource(R.string.game_not_started)) }
             }
-            rail.data?.let { extraItems(data.game, it) }
+            extraItems(data.game, rail.data ?: GameRail(), started)
         }
         if (data != null) item(key = "age") { DataAge(feed) }
     }
@@ -579,7 +579,7 @@ private fun PlayList(feed: GameFeed) {
     }
 }
 
-private fun LazyListScope.extraItems(game: Game, rail: GameRail) {
+private fun LazyListScope.extraItems(game: Game, rail: GameRail, started: Boolean) {
     // Ce point d'accès ne donne que les codes : on reprend les noms du match affiché.
     fun named(side: Side) = listOf(game.home, game.away).firstOrNull { it.team.abbrev == side.team.abbrev }
         ?.let { side.copy(team = it.team) } ?: side
@@ -598,6 +598,7 @@ private fun LazyListScope.extraItems(game: Game, rail: GameRail) {
             }
         }
     }
+    if (started) item(key = "paris") { BetsPanel(game) }
     val hasOfficials = rail.referees.isNotEmpty() || (rail.homeCoach != null && rail.awayCoach != null)
     if (hasOfficials) {
         item(key = "officiels") {

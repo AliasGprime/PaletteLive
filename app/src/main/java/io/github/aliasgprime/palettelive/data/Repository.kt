@@ -1,6 +1,7 @@
 package io.github.aliasgprime.palettelive.data
 
 import io.github.aliasgprime.palettelive.data.nhl.NhlApi
+import io.github.aliasgprime.palettelive.data.other.BetSource
 import io.github.aliasgprime.palettelive.data.other.EspnApi
 import io.github.aliasgprime.palettelive.data.other.InjurySource
 import io.github.aliasgprime.palettelive.data.other.NewsFeeds
@@ -24,6 +25,7 @@ class Repository(
     private val news: NewsFeeds,
     private val injuries: InjurySource,
     private val transactions: TransactionSource,
+    private val bets: BetSource,
     private val dao: AppDao,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
@@ -150,6 +152,20 @@ class Repository(
 
     fun bracket(year: Int) =
         nhl("bracket/$year", Bracket.serializer(), 1.hours.inWholeMilliseconds) { nhl.bracket(year) }
+
+    /** Paris sur un match : relus toutes les 30 secondes en direct, seulement si la section est à l'écran. */
+    fun bets(game: Game): Resource<GameBets> {
+        val over = game.phase == GamePhase.FINAL
+        return resource(if (over) "bets-final/${game.id}" else "bets/${game.id}", Source.BETS, GameBets.serializer(), {
+            val last = it.points.lastOrNull()?.away
+            when {
+                !it.found -> if (over) 1.days.inWholeMilliseconds else 5.minutes.inWholeMilliseconds
+                !over -> 30.seconds.inWholeMilliseconds
+                last != null && (last <= 0.01f || last >= 0.99f) -> Long.MAX_VALUE
+                else -> 10.minutes.inWholeMilliseconds
+            }
+        }) { bets.bets(game) }
+    }
 
     fun news() = resource("news", Source.NEWS, ListSerializer(NewsItem.serializer()), { 20.minutes.inWholeMilliseconds }) {
         news.latest(roster().cached().orEmpty().map { it.name })

@@ -82,6 +82,18 @@ traduits par des règles fixes ; tout texte non reconnu est affiché tel quel et
 
 `https://api.github.com/repos/AliasGprime/PaletteLive/releases/latest`, au plus une fois par jour.
 
+## Paris (Polymarket)
+
+Lecture seule, publique, sans compte ni clé. Vérifié le 28 décembre 2026.
+
+- `https://gamma-api.polymarket.com/events?slug=nhl-<visiteur>-<local>-<date>` : marché d'un match. La date est celle du
+  calendrier de la LNH. Les codes sont ceux de la LNH en minuscules, sauf `mon`, `tb`, `las`, `cal`, `nj`, `sj` et `utah`.
+  Le marché du gagnant porte le type `moneyline`; `clobTokenIds` donne le jeton du visiteur, puis celui de l'équipe locale.
+- `https://data-api.polymarket.com/v2/prices-history?token_id=<jeton>&start=<s>&end=<s>` : un prix par minute, de 0 à 1.
+  Il remplace `clob.polymarket.com/prices-history`, retiré (réponse 410). Une plage couvre au plus 15 jours. Les données à la
+  minute sont gardées au moins 7 jours; sans largeur demandée, le service donne ensuite une série moins fine.
+- Tous les matchs n'ont pas de marché : Dallas à Montréal, le 27 décembre 2026, n'a pas été trouvé.
+
 ## Images
 
 Les logos et photos ne sont ni dans le dépôt ni dans l'APK. Ils sont chargés à l'affichage depuis les adresses

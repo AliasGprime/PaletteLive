@@ -69,6 +69,9 @@
   de « ~ » et arrondi à cinq secondes. Rien n'est affiché pour un joueur déjà présent au premier relevé.
 - **Carte du but** : une minute après l'apparition du but dans le fil (au moins huit secondes en simulation rapide). La
   LNH change le score avant de publier le but : la carte peut suivre le score d'environ une minute.
+- **Paris** : graphique de Polymarket demandé par la personne propriétaire, en lecture seule, sans lien ni moyen de parier.
+  Relu aux 30 secondes en direct, seulement quand la section est à l'écran. Il respecte le délai anti-divulgâcheur, car les
+  paris réagissent souvent avant le reste. Rien pour une simulation : le vrai marché en révélerait la fin.
 - **Mode muet** : Android ne permet pas de taire un canal à la demande. Les alertes passent donc par un canal « muet »
   commun, qui s'affiche et vibre sans son. Un type d'alerte déjà silencieux ou bloqué dans Android garde son canal. Le
   mode reste actif jusqu'à ce qu'on le désactive. Le haut-parleur du widget n'apparaît que si les alertes sont activées.
