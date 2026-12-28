@@ -1,19 +1,31 @@
 package io.github.aliasgprime.palettelive.ui.screens
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -61,6 +73,8 @@ fun RinkScreen(gameId: Long) {
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     var picked by rememberSaveable { mutableStateOf<Int?>(null) }
     var hiddenTeams by rememberSaveable { mutableStateOf(listOf<String>()) }
+    // Catégorie dont on choisit la couleur.
+    var coloring by rememberSaveable { mutableStateOf<String?>(null) }
     fun reload() { scope.launch { resource.refresh(force = true) } }
 
     val data = feed.data
@@ -72,6 +86,10 @@ fun RinkScreen(gameId: Long) {
     val selected = shown.firstOrNull { it.eventId == picked }
     // En mode paysage, une carte fixe couvrirait toute la liste.
     val pinned = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } >= 600.dp
+
+    coloring?.let { kind ->
+        ColorPicker(kind, settings.kindColors, { scope.launch { container.settings.setKindColor(kind, it) } }) { coloring = null }
+    }
 
     RefreshableList(refreshing = false, onRefresh = ::reload) {
         if (data == null) {
@@ -94,7 +112,7 @@ fun RinkScreen(gameId: Long) {
             ) {
                 RinkMap(
                     data.game, shown, pluralStringResource(R.plurals.rink_a11y, shown.size, shown.size),
-                    Modifier.widthIn(max = 560.dp), dimmed, selected, byKind = true,
+                    Modifier.widthIn(max = 560.dp), dimmed, selected, settings.kindColors,
                 ) { picked = it.eventId }
                 RinkLegend(data.game, Modifier.widthIn(max = 560.dp), byKind = true)
                 Caption(data, selected)
@@ -107,7 +125,7 @@ fun RinkScreen(gameId: Long) {
             val mine = events.filter { it.team == team.abbrev }
             item(key = team.abbrev) {
                 val visible = team.abbrev !in hiddenTeams
-                TeamEvents(data, team, mine, open, picked, visible, {
+                TeamEvents(data, team, mine, open, picked, visible, { coloring = it }, {
                     hiddenTeams = if (visible) hiddenTeams + team.abbrev else hiddenTeams - team.abbrev
                     // Isoler une catégorie qu'on vient de cacher laisserait la carte vide.
                     if (visible && open?.startsWith("${team.abbrev}/") == true) open = null
@@ -163,17 +181,20 @@ private fun TeamEvents(
     open: String?,
     picked: Int?,
     visible: Boolean,
+    onColor: (String) -> Unit,
     onToggle: () -> Unit,
     onOpen: (String) -> Unit,
     onPick: (PlayEvent) -> Unit,
 ) {
     val labels = LocalLabels.current
     val groups = remember(events) {
-        events.groupBy { it.kind }.toList().sortedBy { (kind, _) -> ORDER.indexOf(kind).let { if (it < 0) ORDER.size else it } }
+        events.groupBy { it.kind }.toList().sortedBy { (kind, _) -> RINK_KINDS.indexOf(kind).let { if (it < 0) RINK_KINDS.size else it } }
     }
     val round = team.abbrev == feed.game.redTeam
     val expanded = stringResource(R.string.expanded)
     val collapsed = stringResource(R.string.collapsed)
+    val changeColor = stringResource(R.string.color_change)
+    val colors = LocalSettings.current.kindColors
     Column {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TeamPoint(round, MaterialTheme.colorScheme.onSurfaceVariant)
@@ -193,12 +214,15 @@ private fun TeamEvents(
                 val isOpen = key == open
                 Row(
                     Modifier.fillMaxWidth().rowClick { onOpen(key) }
-                        .semantics(mergeDescendants = true) { stateDescription = if (isOpen) expanded else collapsed }
-                        .heightIn(min = 48.dp).padding(horizontal = 16.dp),
+                        .semantics(mergeDescendants = true) {
+                            stateDescription = if (isOpen) expanded else collapsed
+                            customActions = listOf(CustomAccessibilityAction(changeColor) { onColor(kind); true })
+                        }
+                        .heightIn(min = 48.dp).padding(end = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    TeamPoint(round, kindColor(kind))
+                    ColorHandle(round, kindColor(kind, colors), { onOpen(key) }) { onColor(kind) }
                     Text(labels.eventGroup(kind), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                     Text("${list.size}", style = MaterialTheme.typography.titleMedium)
                     Text(if (isOpen) "−" else "+", Modifier.width(14.dp).clearAndSetSemantics {}, style = MaterialTheme.typography.titleMedium)
@@ -206,6 +230,49 @@ private fun TeamEvents(
                 if (isOpen) list.forEach { Entry(feed, it, it.eventId == picked) { onPick(it) } }
             }
         }
+    }
+}
+
+private const val HOLD_MILLIS = 2_000L
+
+/** Symbole d'une catégorie. Il grossit pendant l'appui; après deux secondes, le choix de couleur s'ouvre. */
+@Composable
+private fun ColorHandle(round: Boolean, color: Color, onTap: () -> Unit, onHold: () -> Unit) {
+    val tap by rememberUpdatedState(onTap)
+    val hold by rememberUpdatedState(onHold)
+    val haptics = LocalHapticFeedback.current
+    var pressed by remember { mutableStateOf(false) }
+    val scale by animateFloatAsState(if (pressed) 1.9f else 1f, tween(if (pressed) HOLD_MILLIS.toInt() else 150), label = "appui")
+    val base = LocalViewConfiguration.current
+    val slow = remember(base) {
+        object : ViewConfiguration by base {
+            override val longPressTimeoutMillis = HOLD_MILLIS
+        }
+    }
+    CompositionLocalProvider(LocalViewConfiguration provides slow) {
+        Box(
+            Modifier.size(48.dp)
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onPress = {
+                            pressed = true
+                            tryAwaitRelease()
+                            pressed = false
+                        },
+                        onLongPress = {
+                            pressed = false
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            hold()
+                        },
+                        onTap = { tap() },
+                    )
+                }
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                },
+            Alignment.Center,
+        ) { TeamPoint(round, color) }
     }
 }
 
@@ -232,7 +299,3 @@ private fun Entry(feed: GameFeed, event: PlayEvent, selected: Boolean, onClick: 
         }
     }
 }
-
-private val ORDER = listOf(
-    "goal", "shot-on-goal", "missed-shot", "blocked-shot", "faceoff", "hit", "giveaway", "takeaway", "penalty",
-)

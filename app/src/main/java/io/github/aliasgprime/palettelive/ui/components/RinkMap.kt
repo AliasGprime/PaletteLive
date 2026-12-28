@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -22,9 +23,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.aliasgprime.palettelive.model.*
+import kotlin.math.sqrt
 
 // La glace reste claire dans les deux thèmes : les points gardent le même contraste.
-private val Ice = Color(0xFFF6F9FF)
+val Ice = Color(0xFFF6F9FF)
 private val Boards = Color(0xFF8A97B0)
 private val RedPaint = Color(0x55D0455A)
 private val BluePaint = Color(0x554573CC)
@@ -32,10 +34,10 @@ val RedPoint = Color(0xFFC2102B)
 val BluePoint = Color(0xFF1746B0)
 
 /**
- * Couleur de chaque catégorie sur la carte détaillée. Toutes ressortent sur la glace (contraste d'au moins 3). Pour
+ * Couleur de chaque catégorie, choisie par l'utilisateur (`custom`) ou d'origine, sur la carte détaillée. Toutes ressortent sur la glace (contraste d'au moins 3). Pour
  * un daltonien, but et mise en échec se rapprochent, mais les buts sont plus gros. La liste sous la carte sert de légende.
  */
-fun kindColor(kind: String): Color = when (kind) {
+fun kindColor(kind: String, custom: Map<String, Int> = emptyMap()): Color = custom[kind]?.let { Color(it) } ?: when (kind) {
     "goal" -> Color(0xFFD4002A)
     "shot-on-goal" -> Color(0xFF0A84E0)
     "missed-shot", "failed-shot-attempt" -> Color(0xFFD97400)
@@ -45,6 +47,16 @@ fun kindColor(kind: String): Color = when (kind) {
     "giveaway" -> Color(0xFFC4127E)
     "takeaway" -> Color(0xFF009A5E)
     else -> Color(0xFF111111)
+}
+
+/** Seuil réglé sur le brun et le noir d'origine, que la personne propriétaire confondait à la taille d'un point. */
+private const val ALIKE = 46f
+
+fun looksAlike(a: Color, b: Color): Boolean {
+    val x = a.convert(ColorSpaces.CieLab)
+    val y = b.convert(ColorSpaces.CieLab)
+    val (l, m, n) = listOf(x.red - y.red, x.green - y.green, x.blue - y.blue)
+    return sqrt(l * l + m * m + n * n) < ALIKE
 }
 
 /** Équipe en rouge : les Canadiens ou, dans un match entre deux autres équipes, l'équipe locale. */
@@ -70,8 +82,8 @@ fun RinkMap(
     modifier: Modifier = Modifier,
     dimmed: List<PlayEvent> = emptyList(),
     selected: PlayEvent? = null,
-    /** Une couleur par catégorie plutôt que par équipe; la forme distingue alors seule les équipes. */
-    byKind: Boolean = false,
+    /** Si présent, une couleur par catégorie plutôt que par équipe; la forme distingue alors seule les équipes. */
+    kindColors: Map<String, Int>? = null,
     onPick: ((PlayEvent) -> Unit)? = null,
 ) {
     val pick by rememberUpdatedState(onPick)
@@ -91,7 +103,7 @@ fun RinkMap(
     Canvas(modifier.fillMaxWidth().aspectRatio(LENGTH / WIDTH).semantics { contentDescription = description }.then(touch)) {
         drawIce()
         fun color(event: PlayEvent) = when {
-            byKind -> kindColor(event.kind)
+            kindColors != null -> kindColor(event.kind, kindColors)
             event.team == red -> RedPoint
             else -> BluePoint
         }

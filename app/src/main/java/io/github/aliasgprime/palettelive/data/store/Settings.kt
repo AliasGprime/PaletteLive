@@ -41,6 +41,8 @@ data class Settings(
     val revealedGames: Set<Long> = emptySet(),
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val images: Boolean = true,
+    /** Couleurs choisies pour les catégories de la carte du match; les autres gardent leur couleur d'origine. */
+    val kindColors: Map<String, Int> = emptyMap(),
     /** Dernier match rappelé, pour ne jamais rappeler deux fois le même. */
     val lastReminder: String? = null,
     /** Match dont l'utilisateur a arrêté le suivi. */
@@ -90,6 +92,9 @@ class SettingsStore(context: Context) {
             revealedGames = p[REVEALED_GAMES].orEmpty().mapNotNull(String::toLongOrNull).toSet(),
             theme = p[THEME]?.let { t -> ThemeMode.entries.firstOrNull { it.name == t } } ?: d.theme,
             images = p[IMAGES] ?: d.images,
+            kindColors = p[KIND_COLORS].orEmpty().mapNotNull { entry ->
+                entry.substringAfter('=').toIntOrNull()?.let { entry.substringBefore('=') to it }
+            }.toMap(),
             lastReminder = p[LAST_REMINDER],
             stoppedGame = p[STOPPED_GAME] ?: d.stoppedGame,
             lastUpdateCheck = p[LAST_UPDATE_CHECK] ?: d.lastUpdateCheck,
@@ -114,6 +119,12 @@ class SettingsStore(context: Context) {
     suspend fun setSpoilerDelay(v: Int) = store.edit { it[SPOILER_DELAY] = v.coerceIn(0, 120) }.let {}
     suspend fun setTheme(v: ThemeMode) = store.edit { it[THEME] = v.name }.let {}
     suspend fun setImages(v: Boolean) = store.edit { it[IMAGES] = v }.let {}
+
+    /** `null` rend à la catégorie sa couleur d'origine. */
+    suspend fun setKindColor(kind: String, argb: Int?) = store.edit {
+        val others = it[KIND_COLORS].orEmpty().filterNot { entry -> entry.startsWith("$kind=") }.toSet()
+        it[KIND_COLORS] = if (argb == null) others else others + "$kind=$argb"
+    }.let {}
 
     /** À l'activation, tout est masqué, y compris le match en cours et celui de la veille. */
     suspend fun setHideScores(v: Boolean) = store.edit {
@@ -169,6 +180,7 @@ class SettingsStore(context: Context) {
         val REVEALED_GAMES = stringSetPreferencesKey("matchs_reveles")
         val THEME = stringPreferencesKey("theme")
         val IMAGES = booleanPreferencesKey("images")
+        val KIND_COLORS = stringSetPreferencesKey("couleurs_carte")
         val LAST_REMINDER = stringPreferencesKey("dernier_rappel")
         val STOPPED_GAME = longPreferencesKey("suivi_arrete")
         val LAST_UPDATE_CHECK = longPreferencesKey("derniere_verification")

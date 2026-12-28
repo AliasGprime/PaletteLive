@@ -1,15 +1,20 @@
 package io.github.aliasgprime.palettelive
 
 import android.app.Application
+import androidx.compose.ui.graphics.Color
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.aliasgprime.palettelive.data.store.SettingsStore
 import io.github.aliasgprime.palettelive.live.SimulationRun
 import io.github.aliasgprime.palettelive.logic.ZoneTime
 import io.github.aliasgprime.palettelive.logic.zoneTime
 import io.github.aliasgprime.palettelive.model.*
 import io.github.aliasgprime.palettelive.ui.Labels
+import io.github.aliasgprime.palettelive.ui.components.Ice
 import io.github.aliasgprime.palettelive.ui.components.kindColor
+import io.github.aliasgprime.palettelive.ui.components.looksAlike
 import kotlin.math.abs
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -70,6 +75,29 @@ class RinkMapTest {
         assertEquals(kinds.size, kinds.map(::kindColor).toSet().size)
         val seen = Fixtures.feed(Fixtures.OT_GAME).events.filter { it.spot != null }.map { it.kind }.toSet()
         assertTrue("catégorie sans couleur : ${seen - kinds.toSet()}", kinds.containsAll(seen))
+    }
+
+    @Test
+    fun chosenColorsAreKeptAndCanBeReset() = runBlocking {
+        val store = SettingsStore(ApplicationProvider.getApplicationContext<Application>())
+        val yellow = 0xFFE8C000.toInt()
+        store.setKindColor("hit", 0xFF123456.toInt())
+        store.setKindColor("hit", yellow)
+        store.setKindColor("penalty", yellow)
+        assertEquals(mapOf("hit" to yellow, "penalty" to yellow), store.current().kindColors)
+        assertEquals(Color(yellow), kindColor("hit", store.current().kindColors))
+        store.setKindColor("penalty", null)
+        assertEquals(mapOf("hit" to yellow), store.current().kindColors)
+        assertEquals(kindColor("penalty"), kindColor("penalty", store.current().kindColors))
+        store.setKindColor("hit", null)
+    }
+
+    @Test
+    fun similarColorsAreReported() {
+        assertTrue(looksAlike(kindColor("hit"), kindColor("penalty")))
+        assertTrue(looksAlike(Color.White, Ice))
+        assertFalse(looksAlike(Color(0xFFE8C000), kindColor("penalty")))
+        assertFalse(looksAlike(kindColor("goal"), kindColor("takeaway")))
     }
 
     @Test
