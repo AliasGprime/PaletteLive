@@ -13,6 +13,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.aliasgprime.palettelive.R
+import io.github.aliasgprime.palettelive.live.isSimulated
 import io.github.aliasgprime.palettelive.model.*
 import io.github.aliasgprime.palettelive.ui.LocalLabels
 import io.github.aliasgprime.palettelive.ui.LocalNavigator
@@ -47,6 +48,7 @@ fun GameRow(game: Game, team: String, modifier: Modifier = Modifier) {
                 overflow = TextOverflow.Ellipsis,
             )
             val extra = when {
+                game.isSimulated -> stringResource(R.string.simulation)
                 game.type == GameType.PRESEASON -> stringResource(R.string.preseason)
                 game.type == GameType.PLAYOFF && game.series?.gameNumber != null ->
                     stringResource(R.string.playoff_game, game.series.gameNumber)
@@ -126,6 +128,7 @@ fun ScoreboardRow(game: Game, modifier: Modifier = Modifier) {
         }
         Column(Modifier.width(92.dp), horizontalAlignment = Alignment.End) {
             val started = game.phase.isLive || game.phase == GamePhase.FINAL
+            if (game.isSimulated) Text(stringResource(R.string.simulation), style = MaterialTheme.typography.bodySmall)
             Text(
                 when {
                     hidden && started -> stringResource(R.string.score_hidden)

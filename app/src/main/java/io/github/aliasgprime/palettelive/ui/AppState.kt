@@ -3,6 +3,7 @@ package io.github.aliasgprime.palettelive.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
@@ -55,6 +56,14 @@ fun <T : Any> Resource<T>.collect(): Loaded<T> {
     }
     val value by state.collectAsStateWithLifecycle()
     return value
+}
+
+/** Match simulé à montrer parmi les vrais, ou `null` sans simulation. */
+@Composable
+fun simulatedGame(): Game? {
+    val repository = LocalContainer.current.repository
+    val run = repository.simulation.collectAsStateWithLifecycle().value ?: return null
+    return key(run) { repository.feed(run.gameId).collect() }.data?.game
 }
 
 private const val CHECK_INTERVAL = 5_000L

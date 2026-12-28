@@ -43,6 +43,7 @@ data class Settings(
     val images: Boolean = true,
     /** Couleurs choisies pour les catégories de la carte du match; les autres gardent leur couleur d'origine. */
     val kindColors: Map<String, Int> = emptyMap(),
+    val simulatorSpeed: Int = 60,
     /** Dernier match rappelé, pour ne jamais rappeler deux fois le même. */
     val lastReminder: String? = null,
     /** Match dont l'utilisateur a arrêté le suivi. */
@@ -95,6 +96,7 @@ class SettingsStore(context: Context) {
             kindColors = p[KIND_COLORS].orEmpty().mapNotNull { entry ->
                 entry.substringAfter('=').toIntOrNull()?.let { entry.substringBefore('=') to it }
             }.toMap(),
+            simulatorSpeed = p[SIMULATOR_SPEED] ?: d.simulatorSpeed,
             lastReminder = p[LAST_REMINDER],
             stoppedGame = p[STOPPED_GAME] ?: d.stoppedGame,
             lastUpdateCheck = p[LAST_UPDATE_CHECK] ?: d.lastUpdateCheck,
@@ -118,6 +120,7 @@ class SettingsStore(context: Context) {
     suspend fun setFinalResult(v: Boolean) = store.edit { it[FINAL_RESULT] = v }.let {}
     suspend fun setSpoilerDelay(v: Int) = store.edit { it[SPOILER_DELAY] = v.coerceIn(0, 120) }.let {}
     suspend fun setTheme(v: ThemeMode) = store.edit { it[THEME] = v.name }.let {}
+    suspend fun setSimulatorSpeed(v: Int) = store.edit { it[SIMULATOR_SPEED] = v }.let {}
     suspend fun setImages(v: Boolean) = store.edit { it[IMAGES] = v }.let {}
 
     /** `null` rend à la catégorie sa couleur d'origine. */
@@ -181,6 +184,7 @@ class SettingsStore(context: Context) {
         val THEME = stringPreferencesKey("theme")
         val IMAGES = booleanPreferencesKey("images")
         val KIND_COLORS = stringSetPreferencesKey("couleurs_carte")
+        val SIMULATOR_SPEED = intPreferencesKey("vitesse_simulateur")
         val LAST_REMINDER = stringPreferencesKey("dernier_rappel")
         val STOPPED_GAME = longPreferencesKey("suivi_arrete")
         val LAST_UPDATE_CHECK = longPreferencesKey("derniere_verification")

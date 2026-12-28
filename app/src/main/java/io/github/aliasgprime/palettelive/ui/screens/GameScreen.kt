@@ -18,14 +18,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.aliasgprime.palettelive.R
 import io.github.aliasgprime.palettelive.data.Loaded
 import io.github.aliasgprime.palettelive.logic.ZoneTime
+import io.github.aliasgprime.palettelive.logic.teamStats
 import io.github.aliasgprime.palettelive.logic.zoneTime
 import io.github.aliasgprime.palettelive.model.*
 import io.github.aliasgprime.palettelive.ui.*
 import io.github.aliasgprime.palettelive.ui.components.*
 import io.github.aliasgprime.palettelive.ui.theme.LocalRink
+import kotlin.math.abs
 import kotlinx.coroutines.launch
 
 private enum class GameTab { SUMMARY, STATS, PLAYS }
@@ -43,10 +46,16 @@ fun GameScreen(gameId: Long) {
     val game = feed.data?.game
     val hidden = game != null && settings.hides(game)
     val started = game != null && (game.phase.isLive || game.phase == GamePhase.FINAL || game.phase == GamePhase.SUSPENDED)
-    // Une simulation n'a pas de données complémentaires : elles révéleraient le vrai résultat.
+    // Les compléments du vrai match révéleraient la suite d'une simulation : on n'en garde que les officiels et les
+    // entraîneurs, et les statistiques d'équipe sont recalculées au fil du jeu.
     val real = gameId > 0
+    val simulation by repository.simulation.collectAsStateWithLifecycle()
     val summary = if (real) repository.summary(gameId).collect() else Loaded()
-    val rail = if (real) repository.rail(gameId).collect() else Loaded()
+    val source = repository.rail(abs(gameId)).collect()
+    val rail = if (real) source else {
+        val stats = remember(feed.data) { feed.data?.let(::teamStats).orEmpty() }
+        Loaded((source.data ?: GameRail()).copy(phase = null, stats = stats, seasonSeries = emptyList()))
+    }
     val box = if (real && started) repository.box(gameId).collect() else Loaded()
 
     fun reload() {
@@ -93,6 +102,9 @@ fun GameScreen(gameId: Long) {
                     }
                 }
             }
+        }
+        if (!real && simulation?.gameId != gameId && game != null && game.phase != GamePhase.FINAL) {
+            item(key = "arretee") { Message(stringResource(R.string.simulation_stopped)) }
         }
         if (feed.data != null && feed.error != null) item(key = "panne") { DataAge(feed) }
         val data = feed.data
@@ -329,8 +341,11 @@ private fun LazyListScope.statItems(feed: GameFeed, box: Loaded<GameBox>, rail: 
     val game = feed.game
     item(key = "patinoire") { RinkPanel(feed) }
     item(key = "stats-equipe") { TeamStatsPanel(feed, rail.data?.stats.orEmpty()) }
-    // Une simulation n'a pas de statistiques de joueurs.
-    if (!real) return
+    // La source ne donne que les statistiques du moment présent, impossibles à rejouer minute par minute.
+    if (!real) {
+        item(key = "stats-joueurs") { Message(stringResource(R.string.simulation_no_players)) }
+        return
+    }
     val data = box.data
     if (data == null) {
         item(key = "stats-attente") {

@@ -169,6 +169,8 @@ data class PlayEvent(
     val spot: Spot? = null,
     val shotType: String? = null,
     val goalie: String? = null,
+    /** Gardien et patineurs du visiteur, puis patineurs et gardien de l'équipe locale : « 1551 » à forces égales. */
+    val situation: String? = null,
 )
 
 /** Contestation ayant pu mener à l'annulation d'un but. */

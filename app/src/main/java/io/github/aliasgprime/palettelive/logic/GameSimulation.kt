@@ -6,7 +6,12 @@ import io.github.aliasgprime.palettelive.model.*
  * Rejoue un match terminé. `at` reconstruit le relevé que l'API aurait fourni après un certain
  * nombre de secondes de jeu, à partir des vrais événements du match.
  */
-class GameSimulation(private val source: GameFeed, private val refusedGoal: Boolean) {
+class GameSimulation(
+    private val source: GameFeed,
+    private val refusedGoal: Boolean,
+    /** Durée d'affichage du but refusé, en secondes de jeu. À grande vitesse, il faut l'allonger pour qu'un relevé le voie. */
+    private val refusedVisible: Int = REFUSED_VISIBLE_SECONDS,
+) {
 
     private sealed interface Segment {
         val length: Int
@@ -42,11 +47,22 @@ class GameSimulation(private val source: GameFeed, private val refusedGoal: Bool
     /** But fictif de l'adversaire, compté puis annulé, au milieu de la première période. */
     private val refused: Goal? = if (!refusedGoal || periods.isEmpty()) null else buildRefusedGoal()
 
+    /** Un vrai but, ou la fin de la période, met fin à l'affichage du but refusé. */
+    private fun refusedWindow(time: Int, goals: List<Int>): Int =
+        minOf(refusedVisible, (goals.filter { it > time }.minOrNull() ?: 1200) - time)
+
+    private val refusedEnd: Int? = refused?.let { fake ->
+        val time = AlertEngine.seconds(fake.time)
+        time + refusedWindow(time, source.goals.filter { it.period == fake.period }.map { AlertEngine.seconds(it.time) })
+    }
+
     private fun buildRefusedGoal(): Goal {
         val first = periods.first()
         val taken = source.goals.filter { it.period == first }.map { AlertEngine.seconds(it.time) }
-        // Un moment libre, loin des vrais buts, pour que le test reste lisible.
-        val time = (180..1080 step 30).maxByOrNull { t -> taken.minOfOrNull { kotlin.math.abs(it - t) } ?: 1200 } ?: 600
+        // Le moment qui laisse le but affiché le plus longtemps avant un vrai but, puis le plus loin des autres.
+        val time = (180..1080 step 30).maxWith(
+            compareBy({ t -> refusedWindow(t, taken) }, { t -> taken.minOfOrNull { kotlin.math.abs(it - t) } ?: 1200 }),
+        )
         val opponent = source.game.opponentOf(MY_TEAM).team.abbrev
         val before = source.goals.filter { it.period == first && AlertEngine.seconds(it.time) <= time }
         val home = before.count { it.team == source.game.home.team.abbrev }
@@ -106,7 +122,7 @@ class GameSimulation(private val source: GameFeed, private val refusedGoal: Bool
         var goals = source.goals.filter { seen(it.period, it.time) }
         val fake = refused
         val showFake = fake != null && playing != null && playing.second == fake.period &&
-            playing.first - AlertEngine.seconds(fake.time) in 0 until REFUSED_VISIBLE_SECONDS
+            playing.first in AlertEngine.seconds(fake.time) until refusedEnd!!
         if (showFake && goals.none { it.period == fake.period && AlertEngine.seconds(it.time) > AlertEngine.seconds(fake.time) }) {
             goals = goals + fake
         }
@@ -126,7 +142,7 @@ class GameSimulation(private val source: GameFeed, private val refusedGoal: Bool
             score = if (pregame) null else goals.count { it.team == side.team.abbrev },
             shots = if (pregame) null else shotCount,
         )
-        val fakeEnd = fake?.let { AlertEngine.seconds(it.time) + REFUSED_VISIBLE_SECONDS }
+        val fakeEnd = refusedEnd
         val challenge = if (fake != null && !pregame && fakeEnd != null &&
             (playing == null || playing.second != fake.period || playing.first >= fakeEnd)
         ) {
@@ -134,7 +150,7 @@ class GameSimulation(private val source: GameFeed, private val refusedGoal: Bool
         } else {
             emptyList()
         }
-        return source.copy(
+        val feed = source.copy(
             game = source.game.copy(
                 phase = phase,
                 home = side(source.game.home, shots.sumOf { it.home }),
@@ -151,6 +167,8 @@ class GameSimulation(private val source: GameFeed, private val refusedGoal: Bool
             events = events,
             challenges = challenge,
         )
+        if (phase != GamePhase.LIVE || playing == null) return feed
+        return feed.copy(game = feed.game.copy(powerPlay = powerPlayAt(feed, playing.second, playing.first)))
     }
 
     companion object {

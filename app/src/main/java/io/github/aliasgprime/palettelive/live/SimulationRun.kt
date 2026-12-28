@@ -9,19 +9,30 @@ import io.github.aliasgprime.palettelive.model.*
  */
 class SimulationRun(
     private val source: GameFeed,
-    private val speed: Int,
+    val speed: Int,
     refusedGoal: Boolean,
     private val startedAt: Long,
 ) {
-    private val simulation = GameSimulation(source, refusedGoal)
+    private val simulation = GameSimulation(source, refusedGoal, maxOf(GameSimulation.REFUSED_VISIBLE_SECONDS, speed * 3))
     val gameId: Long = -source.game.id
 
+    /** Moment de l'arrêt : le match reste alors figé où il en était. */
+    @Volatile
+    private var stoppedAt: Long? = null
+
+    fun stop(now: Long) {
+        if (stoppedAt == null) stoppedAt = now
+    }
+
     fun feed(now: Long): GameFeed {
-        val elapsed = ((now - startedAt).coerceAtLeast(0) / 1000.0 * speed).toInt()
+        val elapsed = (((stoppedAt ?: now) - startedAt).coerceAtLeast(0) / 1000.0 * speed).toInt()
         val feed = simulation.at(elapsed)
         return feed.copy(game = feed.game.copy(id = gameId, startMillis = startedAt))
     }
 }
+
+/** Vitesses acceptées. Au-delà, un match entier passerait entre quelques relevés. */
+val SIMULATION_SPEEDS = 1..300
 
 /** Un numéro négatif désigne toujours un match simulé. */
 val Game.isSimulated get() = id < 0

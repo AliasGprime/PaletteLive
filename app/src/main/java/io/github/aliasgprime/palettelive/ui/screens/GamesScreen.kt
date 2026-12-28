@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.aliasgprime.palettelive.R
 import io.github.aliasgprime.palettelive.logic.splitSchedule
+import io.github.aliasgprime.palettelive.logic.withSimulation
 import io.github.aliasgprime.palettelive.model.*
 import io.github.aliasgprime.palettelive.ui.*
 import io.github.aliasgprime.palettelive.ui.components.*
@@ -26,8 +27,9 @@ fun GamesScreen(team: String = MY_TEAM) {
     var venue by rememberSaveable { mutableStateOf(Venue.ALL) }
     val now = rememberNow()
 
-    val shown = remember(schedule.data, venue) {
-        schedule.data.orEmpty().filter {
+    val simulated = simulatedGame()?.takeIf { it.involves(team) }
+    val shown = remember(schedule.data, venue, simulated, now) {
+        withSimulation(schedule.data.orEmpty(), simulated, now).filter {
             when (venue) {
                 Venue.ALL -> true
                 Venue.HOME -> it.isHome(team)

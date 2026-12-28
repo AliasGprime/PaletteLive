@@ -18,7 +18,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Suit un match des Canadiens, du début à la fin, avec une notification permanente. S'arrête dès que
@@ -39,7 +41,7 @@ class MatchTrackingService : LifecycleService() {
             val stopped = tracked
             job?.cancel()
             job = lifecycleScope.launch(Dispatchers.Default) {
-                if (stopped > 0) container.settings.setStoppedGame(stopped)
+                if (stopped > 0) container.settings.setStoppedGame(stopped) else container.repository.endSimulation()
                 leave()
             }
             return START_NOT_STICKY
@@ -48,7 +50,10 @@ class MatchTrackingService : LifecycleService() {
         val restart = intent?.action == ACTION_RESTART
         if (requested != 0L && requested == tracked && !restart && job?.isActive == true) return START_STICKY
         // Un vrai match l'emporte toujours sur une simulation, jamais l'inverse.
-        if (requested < 0 && tracked > 0 && job?.isActive == true) return START_STICKY
+        if (requested < 0 && tracked > 0 && job?.isActive == true) {
+            container.repository.endSimulation()
+            return START_STICKY
+        }
 
         job?.cancel()
         tracked = requested
@@ -79,8 +84,13 @@ class MatchTrackingService : LifecycleService() {
     private suspend fun track(gameId: Long) {
         val container = container
         val simulated = gameId < 0
+        val run = container.repository.simulation.value
+        if (simulated && run == null) return
         holdCpu()
-        if (!simulated) armIfEarly(gameId)
+        if (!simulated) {
+            container.repository.endSimulation()
+            armIfEarly(gameId)
+        }
         val resource = container.repository.feed(gameId)
         val waiting = ArrayDeque<Pair<Long, GameFeed>>()
         var lastFetch = 0L
@@ -88,6 +98,7 @@ class MatchTrackingService : LifecycleService() {
         val began = SystemClock.elapsedRealtime()
 
         while (true) {
+            if (simulated && container.repository.simulation.value !== run) return
             val loaded = resource.refresh()
             val now = System.currentTimeMillis()
             val data = loaded.data
@@ -103,7 +114,7 @@ class MatchTrackingService : LifecycleService() {
                 val feed = waiting.removeFirst().second
                 publish(feed)
                 if (feed.game.phase.endsTracking) {
-                    finish(feed, simulated)
+                    finish(feed, run.takeIf { simulated })
                     return
                 }
             }
@@ -138,11 +149,16 @@ class MatchTrackingService : LifecycleService() {
         }
     }
 
-    private suspend fun finish(feed: GameFeed, simulated: Boolean) {
+    private suspend fun finish(feed: GameFeed, simulation: SimulationRun?) {
         val container = container
-        if (simulated) {
+        if (simulation != null) {
+            // Comme après un vrai match, le résultat reste à l'accueil; il s'efface seul au bout de dix minutes.
+            container.scope.launch {
+                delay(RESULT_SHOWN)
+                container.repository.endSimulation(simulation)
+            }
             // Le temps de voir le résultat simulé dans la notification.
-            delay(15_000)
+            withTimeoutOrNull(15_000) { container.repository.simulation.first { it !== simulation } }
             container.widget.publish(null)
         } else {
             // Reporté ou interrompu : ne pas relancer le suivi en boucle.
@@ -176,6 +192,7 @@ class MatchTrackingService : LifecycleService() {
     companion object {
         private const val TAG = "PaletteLive"
         private const val EXTRA_GAME = "match"
+        private const val RESULT_SHOWN = 10 * 60_000L
         const val ACTION_RESTART = "io.github.aliasgprime.palettelive.RECOMMENCER"
         const val ACTION_STOP = "io.github.aliasgprime.palettelive.ARRETER"
 

@@ -123,9 +123,17 @@
     <!-- Simulateur -->
     <string name="simulation">Simulation</string>
     <string name="simulator">Simulateur de match</string>
-    <string name="simulator_detail">Rejoue en accéléré le dernier match des Canadiens pour essayer les alertes, le widget et l’écran en direct.</string>
+    <string name="simulator_detail">Rejoue le dernier match des Canadiens comme s’il était en direct : accueil, onglet Matchs, page du match, alertes et widget.</string>
     <string name="simulator_speed">Vitesse</string>
-    <string name="simulator_speed_value">×%1$d</string>
+    <string name="simulator_speed_range">Entrez un nombre de %1$d à %2$d.</string>
+    <string name="simulator_lasts_minutes">Le match durera environ %1$d min.</string>
+    <string name="simulator_lasts_seconds">Le match durera environ %1$d s.</string>
+    <string name="simulator_running">Simulation en cours, vitesse ×%1$d</string>
+    <string name="simulator_over">Simulation terminée</string>
+    <string name="simulator_remove">Retirer le résultat</string>
+    <string name="simulator_restart">Recommencer</string>
+    <string name="simulation_stopped">Simulation arrêtée.</string>
+    <string name="simulation_no_players">Les statistiques des joueurs ne sont pas offertes dans une simulation : la LNH les publie seulement pour le moment présent.</string>
     <string name="simulator_refused">Ajouter un but refusé</string>
     <string name="simulator_refused_detail">Un but fictif de l’adversaire est annoncé, puis annulé.</string>
     <string name="simulator_start">Démarrer la simulation</string>

@@ -1,9 +1,9 @@
 package io.github.aliasgprime.palettelive.live
 
 import android.content.Context
-import android.content.Intent
 import androidx.core.content.ContextCompat
 import io.github.aliasgprime.palettelive.container
+import io.github.aliasgprime.palettelive.logic.liveGame
 import io.github.aliasgprime.palettelive.model.GamePhase
 
 /** Lance une simulation à partir du dernier match terminé des Canadiens. */
@@ -19,10 +19,12 @@ object Simulator {
         if (container.settings.current().wantsLiveTracking && container.alerts.gameToTrackNow() != null) return Result.LiveGame
         val schedule = container.repository.schedule()
         val games = schedule.cached() ?: schedule.refresh().data.orEmpty()
+        if (liveGame(games, System.currentTimeMillis()) != null) return Result.LiveGame
         val last = games.lastOrNull { it.phase == GamePhase.FINAL } ?: return Result.Unavailable
         val feed = container.repository.feed(last.id).refresh().data?.takeIf { it.game.phase == GamePhase.FINAL }
             ?: return Result.Unavailable
         val run = SimulationRun(feed, speed, refusedGoal, System.currentTimeMillis())
+        container.settings.setSimulatorSpeed(speed)
         container.processor.forget(run.gameId)
         container.notifier.clearSimulated()
         container.processor.arm(run.gameId)
@@ -35,7 +37,6 @@ object Simulator {
         return Result.Started(run.gameId)
     }
 
-    fun stop(context: Context) {
-        context.startService(Intent(context, MatchTrackingService::class.java).setAction(MatchTrackingService.ACTION_STOP))
-    }
+    /** Le service s'en aperçoit au relevé suivant et s'arrête. Le suivi d'un vrai match n'est jamais touché. */
+    fun stop(context: Context) = context.container.repository.endSimulation()
 }

@@ -113,7 +113,10 @@ fun LeagueDayScreen() {
                 }
             }
         }
-        item(key = "matchs") { LoadedContent(day, reload) { DayGames(it) } }
+        item(key = "matchs") {
+            val simulated = simulatedGame().takeIf { date == null }
+            LoadedContent(day, reload) { DayGames(it.copy(games = listOfNotNull(simulated) + it.games)) }
+        }
         item(key = "age") { DataAge(day) }
     }
 }

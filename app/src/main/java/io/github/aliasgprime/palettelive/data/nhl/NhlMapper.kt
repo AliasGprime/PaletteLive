@@ -201,6 +201,7 @@ object NhlMapper {
                 spot = if (inShootout) null else spot(play.homeTeamDefendingSide, d.xCoord, d.yCoord),
                 shotType = d.shotType,
                 goalie = name(d.goalieInNetId),
+                situation = play.situationCode,
             )
         }
         return GameFeed(

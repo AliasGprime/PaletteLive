@@ -13,6 +13,8 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 
@@ -78,23 +80,33 @@ class Repository(
         else -> gameTtl(game.phase)
     }
 
+    private val _simulation = MutableStateFlow<SimulationRun?>(null)
+
     /** Match simulé en cours, s'il y en a un. Il ne touche ni le réseau ni la base de données. */
+    val simulation: StateFlow<SimulationRun?> = _simulation
+
+    /** Dernière simulation, gardée après la fin pour que son écran reste lisible. */
     @Volatile
-    var simulation: SimulationRun? = null
-        private set
+    private var lastRun: SimulationRun? = null
     private var simulatedFeed: Resource<GameFeed>? = null
 
+    /** Avec `run`, n'arrête que cette simulation : une autre a pu commencer entre-temps. */
+    fun endSimulation(run: SimulationRun? = _simulation.value) {
+        if (run != null && _simulation.compareAndSet(run, null)) run.stop(clock())
+    }
+
     fun simulate(run: SimulationRun) {
-        simulation = run
+        lastRun = run
         simulatedFeed = Resource(
             "simulation", Source.NHL, GameFeed.serializer(), dao, clock,
             ttl = { if (it.game.phase == GamePhase.FINAL) Long.MAX_VALUE else 1_000 }, persist = false,
         ) { run.feed(clock()) }
+        _simulation.value = run
     }
 
     /** Un numéro négatif désigne le match simulé. */
     fun feed(gameId: Long): Resource<GameFeed> = if (gameId < 0) {
-        simulatedFeed?.takeIf { simulation?.gameId == gameId } ?: Resource(
+        simulatedFeed?.takeIf { lastRun?.gameId == gameId } ?: Resource(
             "simulation", Source.NHL, GameFeed.serializer(), dao, clock, { 0 }, persist = false,
         ) { throw java.io.FileNotFoundException("Simulation terminée") }
     } else {
@@ -102,8 +114,8 @@ class Repository(
     }
 
     private fun realFeed(gameId: Long) =
-        // « feed2 » : les fils enregistrés avant la version 1.5 n'ont pas la position des événements.
-        resource("feed2/$gameId", Source.NHL, GameFeed.serializer(), { feedTtl(it.game) }) { nhl.feed(gameId) }
+        // « feed3 » : les fils enregistrés avant la version 1.8 n'ont pas le nombre de joueurs sur la glace.
+        resource("feed3/$gameId", Source.NHL, GameFeed.serializer(), { feedTtl(it.game) }) { nhl.feed(gameId) }
 
     fun box(gameId: Long) =
         resource("box/$gameId", Source.NHL, GameBox.serializer(), { gameTtl(it.phase) }) { nhl.box(gameId) }

@@ -14,6 +14,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.aliasgprime.palettelive.R
 import io.github.aliasgprime.palettelive.data.Loaded
+import io.github.aliasgprime.palettelive.live.isSimulated
 import io.github.aliasgprime.palettelive.logic.*
 import io.github.aliasgprime.palettelive.model.*
 import io.github.aliasgprime.palettelive.ui.*
@@ -32,6 +33,7 @@ fun HomeScreen(onAllGames: () -> Unit, onNews: () -> Unit) {
     val scope = rememberCoroutineScope()
     val now = rememberNow()
     val settings = LocalSettings.current
+    val simulated = simulatedGame()
 
     fun reload(force: Boolean) {
         scope.launch { repository.schedule().refresh(force) }
@@ -45,7 +47,9 @@ fun HomeScreen(onAllGames: () -> Unit, onNews: () -> Unit) {
         item(key = "carte") {
             LoadedContent(schedule, { reload(true) }) { games ->
                 Column {
-                    Hero(games, now)
+                    // L'heure affichée avance par à-coups : la simulation ne doit pas paraître à venir.
+                    val at = maxOf(now, simulated?.let { it.startMillis + 1 } ?: 0)
+                    Hero(withSimulation(games, simulated, at), at)
                     if (schedule.error != null) DataAge(schedule)
                 }
             }
@@ -145,14 +149,18 @@ private fun Hero(games: List<Game>, now: Long) {
     val rink = LocalRink.current
 
     @Composable
-    fun title(text: String) = Text(text, style = MaterialTheme.typography.titleMedium, color = rink.onNightMuted)
+    fun title(text: String, game: Game? = null) = Text(
+        if (game?.isSimulated == true) "$text · " + stringResource(R.string.simulation) else text,
+        style = MaterialTheme.typography.titleMedium,
+        color = rink.onNightMuted,
+    )
 
     when (val hero = heroState(games, now)) {
         is HeroState.Live -> {
             val feed = container.repository.feed(hero.game.id).collect()
             val game = feed.data?.game ?: hero.game
             RinkCard(onClick = { navigator.game(game.id) }) {
-                title(stringResource(R.string.hero_live))
+                title(stringResource(R.string.hero_live), game)
                 Spacer(Modifier.height(8.dp))
                 Scoreboard(game, settings.hides(game)) { scope.launch { container.settings.reveal(game.id) } }
                 labels.broadcasts(hero.game)?.let {
@@ -172,7 +180,7 @@ private fun Hero(games: List<Game>, now: Long) {
         }
         is HeroState.Result -> RinkCard(onClick = { navigator.game(hero.game.id) }) {
             val hidden = settings.hides(hero.game)
-            title(stringResource(R.string.hero_last))
+            title(stringResource(R.string.hero_last), hero.game)
             Spacer(Modifier.height(8.dp))
             Scoreboard(hero.game, hidden) { scope.launch { container.settings.reveal(hero.game.id) } }
             hero.next?.let {

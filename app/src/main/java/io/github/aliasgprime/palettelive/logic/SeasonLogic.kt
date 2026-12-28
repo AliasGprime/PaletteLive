@@ -16,8 +16,7 @@ private const val DAY = 24 * HOUR
 
 /** Un match terminé reste à l'affiche 18 heures, sauf si le suivant commence dans moins de 6 heures. */
 fun heroState(games: List<Game>, now: Long): HeroState {
-    val live = games.firstOrNull { it.phase.isLive || (it.phase == GamePhase.PREGAME && now - it.startMillis > 0) }
-    if (live != null && now - live.startMillis < 12 * HOUR) return HeroState.Live(live)
+    liveGame(games, now)?.let { return HeroState.Live(it) }
     val next = nextGame(games, now)
     val last = games.lastOrNull { it.phase == GamePhase.FINAL }
     val recent = last != null && now - last.startMillis < 21 * HOUR
@@ -25,6 +24,14 @@ fun heroState(games: List<Game>, now: Long): HeroState {
     if (next != null && next.startMillis - now < 10 * DAY) return HeroState.Upcoming(next)
     return HeroState.Break(next, last)
 }
+
+fun liveGame(games: List<Game>, now: Long): Game? =
+    games.firstOrNull { it.phase.isLive || (it.phase == GamePhase.PREGAME && now - it.startMillis > 0) }
+        ?.takeIf { now - it.startMillis < 12 * HOUR }
+
+/** Calendrier où le match simulé prend place comme un vrai. Un vrai match en direct passe toujours avant lui. */
+fun withSimulation(games: List<Game>, simulated: Game?, now: Long): List<Game> =
+    if (simulated == null || liveGame(games, now) != null) games else (games + simulated).sortedBy { it.startMillis }
 
 fun nextGame(games: List<Game>, now: Long): Game? =
     games.filter { it.phase.isAhead && it.startMillis > now - 4 * HOUR }.minByOrNull { it.startMillis }

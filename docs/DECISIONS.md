@@ -35,7 +35,9 @@
 - Le délai anti-divulgâcheur retarde les alertes, la notification permanente et le widget, mais pas l'écran du match :
   quelqu'un qui l'ouvre demande le score actuel.
 - En mode sans score, les alertes de but sont supprimées : même sans texte, elles révéleraient quelque chose.
-- La simulation porte le numéro du vrai match en négatif et suit exactement le chemin d'un vrai match, sans appel réseau.
+- La simulation porte le numéro du vrai match en négatif et suit exactement le chemin d'un vrai match.
+  Elle prend place à l'accueil et dans les matchs, toujours marquée « Simulation », mais jamais dans le classement ni les
+  statistiques de saison. Les statistiques d'équipe et les avantages numériques sont recalculés à partir des événements.
 
 - Les transactions arrivent en anglais. Seules les tournures reconnues en entier sont traduites; les autres restent
   dans leur langue, avec la mention « en anglais ». Aucune traduction devinée.
