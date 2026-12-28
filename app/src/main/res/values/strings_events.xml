@@ -83,6 +83,8 @@
     <string name="rink_hint">Touchez un point, ou une catégorie de la liste, pour l’isoler sur la carte.</string>
     <string name="rink_empty">Aucun événement à placer sur la glace pour le moment.</string>
     <string name="rink_team">%1$s · %2$d</string>
+    <string name="rink_hide">Cacher les points %1$s</string>
+    <string name="rink_show">Afficher les points %1$s</string>
     <string name="rink_selected">choisi</string>
     <string name="rink_note">Le visiteur est toujours à gauche et l’équipe locale à droite, même si les équipes changent de côté à chaque période. Un tir bloqué est placé à l’endroit où il a été bloqué. Les tirs de barrage n’y sont pas.</string>
     <string name="expanded">ouvert</string>

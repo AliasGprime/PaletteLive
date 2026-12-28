@@ -9,6 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -59,12 +60,15 @@ fun RinkScreen(gameId: Long) {
     // Groupe ouvert (« MTL/goal ») et événement choisi.
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     var picked by rememberSaveable { mutableStateOf<Int?>(null) }
+    var hiddenTeams by rememberSaveable { mutableStateOf(listOf<String>()) }
     fun reload() { scope.launch { resource.refresh(force = true) } }
 
     val data = feed.data
     val events = remember(data) { data?.located().orEmpty() }
     fun group(event: PlayEvent) = "${event.team}/${event.kind}"
-    val (shown, dimmed) = remember(events, open) { events.partition { open == null || group(it) == open } }
+    val (shown, dimmed) = remember(events, open, hiddenTeams) {
+        events.filter { it.team !in hiddenTeams }.partition { open == null || group(it) == open }
+    }
     val selected = shown.firstOrNull { it.eventId == picked }
     // En mode paysage, une carte fixe couvrirait toute la liste.
     val pinned = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } >= 600.dp
@@ -90,9 +94,9 @@ fun RinkScreen(gameId: Long) {
             ) {
                 RinkMap(
                     data.game, shown, pluralStringResource(R.plurals.rink_a11y, shown.size, shown.size),
-                    Modifier.widthIn(max = 560.dp), dimmed, selected,
+                    Modifier.widthIn(max = 560.dp), dimmed, selected, byKind = true,
                 ) { picked = it.eventId }
-                RinkLegend(data.game, Modifier.widthIn(max = 560.dp))
+                RinkLegend(data.game, Modifier.widthIn(max = 560.dp), byKind = true)
                 Caption(data, selected)
             }
         }
@@ -102,8 +106,16 @@ fun RinkScreen(gameId: Long) {
             val team = side.team
             val mine = events.filter { it.team == team.abbrev }
             item(key = team.abbrev) {
-                TeamEvents(data, team, mine, open, picked, {
+                val visible = team.abbrev !in hiddenTeams
+                TeamEvents(data, team, mine, open, picked, visible, {
+                    hiddenTeams = if (visible) hiddenTeams + team.abbrev else hiddenTeams - team.abbrev
+                    // Isoler une catégorie qu'on vient de cacher laisserait la carte vide.
+                    if (visible && open?.startsWith("${team.abbrev}/") == true) open = null
+                    picked = null
+                }, {
                     open = if (open == it) null else it
+                    // Ouvrir une catégorie, c'est vouloir la voir.
+                    hiddenTeams = hiddenTeams - team.abbrev
                     picked = null
                 }) { picked = if (picked == it.eventId) null else it.eventId }
             }
@@ -150,6 +162,8 @@ private fun TeamEvents(
     events: List<PlayEvent>,
     open: String?,
     picked: Int?,
+    visible: Boolean,
+    onToggle: () -> Unit,
     onOpen: (String) -> Unit,
     onPick: (PlayEvent) -> Unit,
 ) {
@@ -157,12 +171,20 @@ private fun TeamEvents(
     val groups = remember(events) {
         events.groupBy { it.kind }.toList().sortedBy { (kind, _) -> ORDER.indexOf(kind).let { if (it < 0) ORDER.size else it } }
     }
+    val round = team.abbrev == feed.game.redTeam
     val expanded = stringResource(R.string.expanded)
     val collapsed = stringResource(R.string.collapsed)
     Column {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TeamPoint(team.abbrev == feed.game.redTeam)
-            SectionTitle(stringResource(R.string.rink_team, team.name, events.size))
+            TeamPoint(round, MaterialTheme.colorScheme.onSurfaceVariant)
+            SectionTitle(stringResource(R.string.rink_team, team.name, events.size), Modifier.weight(1f))
+            IconButton(onClick = onToggle) {
+                Icon(
+                    painterResource(if (visible) R.drawable.ic_eye else R.drawable.ic_eye_off),
+                    stringResource(if (visible) R.string.rink_hide else R.string.rink_show, labels.ofTeam(team.abbrev, team.name)),
+                    tint = if (visible) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         Panel {
             groups.forEachIndexed { index, (kind, list) ->
@@ -176,6 +198,7 @@ private fun TeamEvents(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    TeamPoint(round, kindColor(kind))
                     Text(labels.eventGroup(kind), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                     Text("${list.size}", style = MaterialTheme.typography.titleMedium)
                     Text(if (isOpen) "−" else "+", Modifier.width(14.dp).clearAndSetSemantics {}, style = MaterialTheme.typography.titleMedium)

@@ -8,6 +8,7 @@ import io.github.aliasgprime.palettelive.logic.ZoneTime
 import io.github.aliasgprime.palettelive.logic.zoneTime
 import io.github.aliasgprime.palettelive.model.*
 import io.github.aliasgprime.palettelive.ui.Labels
+import io.github.aliasgprime.palettelive.ui.components.kindColor
 import kotlin.math.abs
 import org.junit.Assert.*
 import org.junit.Test
@@ -61,6 +62,14 @@ class RinkMapTest {
         assertNotNull(zoneTime(after(60 + 600).events))
         val points = listOf(120L, 600L, 1200L).map { t -> after(60 + t).events.count { it.spot != null } }
         assertEquals("les points s'ajoutent au fil du match", points.sorted().distinct(), points)
+    }
+
+    @Test
+    fun everyCategoryHasItsOwnColor() {
+        val kinds = listOf("goal", "shot-on-goal", "missed-shot", "blocked-shot", "faceoff", "hit", "giveaway", "takeaway", "penalty")
+        assertEquals(kinds.size, kinds.map(::kindColor).toSet().size)
+        val seen = Fixtures.feed(Fixtures.OT_GAME).events.filter { it.spot != null }.map { it.kind }.toSet()
+        assertTrue("catégorie sans couleur : ${seen - kinds.toSet()}", kinds.containsAll(seen))
     }
 
     @Test

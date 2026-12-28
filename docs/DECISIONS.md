@@ -53,7 +53,8 @@
   est de 0,6 point en moyenne et de 2 points au plus. L'erreur sur un seul match est plus grande et n'a pas pu être
   mesurée; d'où la mention « estimation » et les pourcentages sans décimale.
 - **Carte du match** : visiteur à gauche et équipe locale à droite, comme au tableau. Rouge pour les Canadiens, bleu pour
-  l'adversaire, à la demande de la personne propriétaire; les formes diffèrent aussi (rond et losange).
+  l'adversaire, à la demande de la personne propriétaire; les formes diffèrent aussi (rond et losange). Sur la page
+  détaillée, la couleur désigne plutôt la catégorie et la forme seule désigne l'équipe.
 - **Mode muet** : Android ne permet pas de taire un canal à la demande. Les alertes passent donc par un canal « muet »
   commun, qui s'affiche et vibre sans son. Un type d'alerte déjà silencieux ou bloqué dans Android garde son canal. Le
   mode reste actif jusqu'à ce qu'on le désactive. Le haut-parleur du widget n'apparaît que si les alertes sont activées.

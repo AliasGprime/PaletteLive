@@ -31,6 +31,22 @@ private val BluePaint = Color(0x554573CC)
 val RedPoint = Color(0xFFC2102B)
 val BluePoint = Color(0xFF1746B0)
 
+/**
+ * Couleur de chaque catégorie sur la carte détaillée. Toutes ressortent sur la glace (contraste d'au moins 3). Pour
+ * un daltonien, but et mise en échec se rapprochent, mais les buts sont plus gros. La liste sous la carte sert de légende.
+ */
+fun kindColor(kind: String): Color = when (kind) {
+    "goal" -> Color(0xFFD4002A)
+    "shot-on-goal" -> Color(0xFF0A84E0)
+    "missed-shot", "failed-shot-attempt" -> Color(0xFFD97400)
+    "blocked-shot" -> Color(0xFF5A1FA8)
+    "faceoff" -> Color(0xFF808C9E)
+    "hit" -> Color(0xFF6B3F14)
+    "giveaway" -> Color(0xFFC4127E)
+    "takeaway" -> Color(0xFF009A5E)
+    else -> Color(0xFF111111)
+}
+
 /** Équipe en rouge : les Canadiens ou, dans un match entre deux autres équipes, l'équipe locale. */
 val Game.redTeam: String get() = if (away.team.abbrev == MY_TEAM) MY_TEAM else home.team.abbrev
 
@@ -54,6 +70,8 @@ fun RinkMap(
     modifier: Modifier = Modifier,
     dimmed: List<PlayEvent> = emptyList(),
     selected: PlayEvent? = null,
+    /** Une couleur par catégorie plutôt que par équipe; la forme distingue alors seule les équipes. */
+    byKind: Boolean = false,
     onPick: ((PlayEvent) -> Unit)? = null,
 ) {
     val pick by rememberUpdatedState(onPick)
@@ -72,12 +90,17 @@ fun RinkMap(
     }
     Canvas(modifier.fillMaxWidth().aspectRatio(LENGTH / WIDTH).semantics { contentDescription = description }.then(touch)) {
         drawIce()
-        for (event in dimmed) point(place(event.spot!!, size), event.team == red, 2.5.dp.toPx(), 0.13f)
+        fun color(event: PlayEvent) = when {
+            byKind -> kindColor(event.kind)
+            event.team == red -> RedPoint
+            else -> BluePoint
+        }
+        for (event in dimmed) point(place(event.spot!!, size), event.team == red, 2.5.dp.toPx(), 0.13f, color(event))
         for (event in events.sortedBy { it.kind == "goal" }) {
             val at = place(event.spot!!, size)
             val goal = event.kind == "goal"
             if (goal) point(at, event.team == red, 7.dp.toPx(), 1f, Color.White)
-            point(at, event.team == red, if (goal) 5.5.dp.toPx() else 3.dp.toPx(), if (goal) 1f else 0.8f)
+            point(at, event.team == red, if (goal) 5.5.dp.toPx() else 3.dp.toPx(), if (goal) 1f else 0.85f, color(event))
         }
         selected?.spot?.let {
             val at = place(it, size)
@@ -87,7 +110,8 @@ fun RinkMap(
     }
 }
 
-private fun DrawScope.point(at: Offset, red: Boolean, radius: Float, alpha: Float, color: Color = if (red) RedPoint else BluePoint) {
+/** Rond pour l'équipe en rouge, losange pour l'autre. */
+private fun DrawScope.point(at: Offset, red: Boolean, radius: Float, alpha: Float, color: Color) {
     if (red) {
         drawCircle(color, radius, at, alpha)
     } else {
@@ -134,11 +158,12 @@ private fun DrawScope.drawIce() {
 
 /** Nom de chaque équipe sous sa zone, avec la forme de ses points. */
 @Composable
-fun RinkLegend(game: Game, modifier: Modifier = Modifier) {
+fun RinkLegend(game: Game, modifier: Modifier = Modifier, byKind: Boolean = false) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         for (side in listOf(game.away, game.home)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                TeamPoint(side.team.abbrev == game.redTeam)
+                val red = side.team.abbrev == game.redTeam
+                if (byKind) TeamPoint(red, MaterialTheme.colorScheme.onSurfaceVariant) else TeamPoint(red)
                 Text(side.team.name, style = MaterialTheme.typography.titleMedium)
             }
         }
@@ -146,10 +171,10 @@ fun RinkLegend(game: Game, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun TeamPoint(red: Boolean) {
+fun TeamPoint(red: Boolean, color: Color = if (red) RedPoint else BluePoint) {
     // Dans le thème sombre, un liseré clair détache la forme du fond.
     Canvas(Modifier.size(16.dp)) {
         point(center, red, 6.5.dp.toPx(), 1f, Color.White)
-        point(center, red, 5.dp.toPx(), 1f)
+        point(center, red, 5.dp.toPx(), 1f, color)
     }
 }
