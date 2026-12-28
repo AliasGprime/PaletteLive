@@ -20,10 +20,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import io.github.aliasgprime.palettelive.AppContainer
 import io.github.aliasgprime.palettelive.R
 import io.github.aliasgprime.palettelive.model.MY_TEAM
 import io.github.aliasgprime.palettelive.ui.screens.*
 import kotlin.reflect.KClass
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 @Serializable data object HomeRoute
@@ -66,7 +70,15 @@ fun AppRoot(requestedGame: Long?, onGameOpened: () -> Unit, openWeb: (String) ->
         }
     }
 
+    val container = LocalContainer.current
+    val scope = rememberCoroutineScope()
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        scope.launch { container.checkForUpdate(AppContainer.ON_OPEN) }
+    }
+
     CompositionLocalProvider(LocalNavigator provides navigator) {
+        // Pas par-dessus un match ouvert depuis une alerte.
+        if (tab != null) UpdateProposal()
         Scaffold(
             topBar = {
                 TopAppBar(

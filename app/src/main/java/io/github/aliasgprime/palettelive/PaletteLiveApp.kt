@@ -12,6 +12,7 @@ import io.github.aliasgprime.palettelive.data.nhl.NhlApi
 import io.github.aliasgprime.palettelive.data.other.EspnApi
 import io.github.aliasgprime.palettelive.data.other.NewsFeeds
 import io.github.aliasgprime.palettelive.data.other.UpdateChecker
+import io.github.aliasgprime.palettelive.data.other.UpdateInstaller
 import io.github.aliasgprime.palettelive.data.store.AppDatabase
 import io.github.aliasgprime.palettelive.data.store.SettingsStore
 import io.github.aliasgprime.palettelive.live.AlertCenter
@@ -20,6 +21,7 @@ import io.github.aliasgprime.palettelive.live.AlertTexts
 import io.github.aliasgprime.palettelive.live.Notifier
 import io.github.aliasgprime.palettelive.live.SyncWorker
 import io.github.aliasgprime.palettelive.ui.Labels
+import io.github.aliasgprime.palettelive.widget.WidgetLogos
 import io.github.aliasgprime.palettelive.widget.WidgetUpdater
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -37,9 +39,10 @@ class AppContainer(context: Context) {
     private val espn = EspnApi(fetcher)
     val repository = Repository(NhlApi(fetcher, BuildConfig.NHL_API), NewsFeeds(fetcher), espn, espn, dao)
     val updates = UpdateChecker(fetcher)
+    val installer = UpdateInstaller(context, http, scope)
     val labels = Labels(context.resources)
     val notifier = Notifier(context)
-    val widget = WidgetUpdater(context, repository, settings, labels)
+    val widget = WidgetUpdater(context, repository, settings, labels, WidgetLogos(context))
     private val texts = AlertTexts(context.resources, labels)
     val processor = AlertProcessor(dao, texts, notifier)
     val alerts = AlertCenter(context, repository, settings, processor, texts, notifier, widget)
@@ -54,22 +57,27 @@ class AppContainer(context: Context) {
         }
     }
 
-    /** Au plus une vérification par jour. Un échec est sans conséquence : on réessaiera demain. */
-    suspend fun checkForUpdate(now: Long = System.currentTimeMillis()) {
+    /** Une vérification par jour en arrière-plan, et à chaque ouverture. Un échec est sans conséquence : on réessaiera. */
+    suspend fun checkForUpdate(minInterval: Long = DAY) {
+        val now = System.currentTimeMillis()
         val current = settings.current()
-        if (now - current.lastUpdateCheck in 0 until DAY) return
+        if (now - current.lastUpdateCheck in 0 until minInterval) return
         try {
             val update = updates.newerThan(BuildConfig.VERSION_NAME)
-            settings.setUpdate(now, update?.version, update?.url)
+            settings.setUpdate(now, update)
+            if (update == null) installer.clean()
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            settings.setUpdate(now, current.updateVersion, current.updateUrl)
+            settings.setUpdateChecked(now)
         }
     }
 
-    private companion object {
-        const val DAY = 24 * 3_600_000L
+    companion object {
+        private const val DAY = 24 * 3_600_000L
+
+        /** À l'ouverture. Assez court pour voir une nouvelle version, assez long pour ménager GitHub. */
+        const val ON_OPEN = 5 * 60_000L
     }
 }
 

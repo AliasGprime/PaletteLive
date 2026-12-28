@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import io.github.aliasgprime.palettelive.R
+import io.github.aliasgprime.palettelive.live.AlertChannel
 import io.github.aliasgprime.palettelive.ui.*
 import io.github.aliasgprime.palettelive.ui.components.*
 import kotlin.math.roundToInt
@@ -138,18 +139,23 @@ fun AlertsPanel() {
                         )
                     }
                 }
+                if (settings.reminder) SoundRow(AlertChannel.REMINDER)
                 Line()
                 SwitchRow(stringResource(R.string.alert_start), settings.gameStart, { scope.launch { store.setGameStart(it) } })
+                if (settings.gameStart) SoundRow(AlertChannel.START)
                 Line()
                 SwitchRow(stringResource(R.string.alert_my_goals), settings.myGoals, { scope.launch { store.setMyGoals(it) } })
+                if (settings.myGoals) SoundRow(AlertChannel.MY_GOAL)
                 Line()
                 SwitchRow(
                     stringResource(R.string.alert_opponent_goals),
                     settings.opponentGoals,
                     { scope.launch { store.setOpponentGoals(it) } },
                 )
+                if (settings.opponentGoals) SoundRow(AlertChannel.OPPONENT_GOAL)
                 Line()
                 SwitchRow(stringResource(R.string.alert_final), settings.finalResult, { scope.launch { store.setFinalResult(it) } })
+                if (settings.finalResult) SoundRow(AlertChannel.FINAL)
                 Line()
                 SpoilerDelay(settings.spoilerDelaySeconds) { scope.launch { store.setSpoilerDelay(it) } }
                 Line()

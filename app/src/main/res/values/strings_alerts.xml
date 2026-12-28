@@ -43,6 +43,24 @@
     <string name="tracking_soon">Mise au jeu à %1$s</string>
     <string name="tracking_stop">Arrêter le suivi</string>
 
+    <!-- Sons des alertes -->
+    <string name="sound">Son</string>
+    <string name="sound_change">changer le son</string>
+    <string name="sound_hint">Touchez un son pour l’écouter.</string>
+    <string name="sound_choose">Choisir</string>
+    <string name="sound_from_phone">Autre son du téléphone…</string>
+    <string name="sound_refused">Android ne permet pas d’utiliser ce son. Choisissez-en un autre.</string>
+    <string name="sound_none">Aucun son</string>
+    <string name="sound_phone">Son habituel du téléphone</string>
+    <string name="sound_other">Son personnalisé</string>
+    <string name="sound_siren">Sirène d’aréna</string>
+    <string name="sound_whistle">Sifflet d’arbitre</string>
+    <string name="sound_falling">Notes descendantes</string>
+    <string name="sound_organ">Orgue d’aréna</string>
+    <string name="sound_bell">Cloche</string>
+    <string name="sound_post">Rondelle sur le poteau</string>
+    <string name="sound_drums">Tambours</string>
+
     <!-- Réglages des alertes -->
     <string name="alerts">Alertes</string>
     <string name="alerts_enable">Recevoir des alertes</string>

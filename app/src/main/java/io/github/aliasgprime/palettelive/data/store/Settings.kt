@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import io.github.aliasgprime.palettelive.data.other.AppUpdate
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -45,6 +46,10 @@ data class Settings(
     val lastUpdateCheck: Long = 0,
     val updateVersion: String? = null,
     val updateUrl: String? = null,
+    val updateSha256: String? = null,
+    /** Version remise à plus tard, et quand. */
+    val updatePostponed: String? = null,
+    val updatePostponedAt: Long = 0,
 ) {
     /** Au moins une alerte exige de suivre le match en direct. */
     val wantsLiveTracking get() = alertsEnabled && (gameStart || myGoals || opponentGoals || finalResult)
@@ -87,6 +92,9 @@ class SettingsStore(context: Context) {
             lastUpdateCheck = p[LAST_UPDATE_CHECK] ?: d.lastUpdateCheck,
             updateVersion = p[UPDATE_VERSION],
             updateUrl = p[UPDATE_URL],
+            updateSha256 = p[UPDATE_SHA256],
+            updatePostponed = p[UPDATE_POSTPONED],
+            updatePostponedAt = p[UPDATE_POSTPONED_AT] ?: d.updatePostponedAt,
         )
     }
 
@@ -121,10 +129,23 @@ class SettingsStore(context: Context) {
     suspend fun setLastReminder(key: String) = store.edit { it[LAST_REMINDER] = key }.let {}
     suspend fun setStoppedGame(gameId: Long) = store.edit { it[STOPPED_GAME] = gameId }.let {}
 
-    suspend fun setUpdate(checkedAt: Long, version: String?, url: String?) = store.edit {
+    suspend fun setUpdate(checkedAt: Long, update: AppUpdate?) = store.edit {
         it[LAST_UPDATE_CHECK] = checkedAt
-        if (version != null) it[UPDATE_VERSION] = version else it.remove(UPDATE_VERSION)
-        if (url != null) it[UPDATE_URL] = url else it.remove(UPDATE_URL)
+        if (update != null) {
+            it[UPDATE_VERSION] = update.version
+            it[UPDATE_URL] = update.url
+        } else {
+            it.remove(UPDATE_VERSION)
+            it.remove(UPDATE_URL)
+        }
+        if (update?.sha256 != null) it[UPDATE_SHA256] = update.sha256 else it.remove(UPDATE_SHA256)
+    }.let {}
+
+    suspend fun setUpdateChecked(at: Long) = store.edit { it[LAST_UPDATE_CHECK] = at }.let {}
+
+    suspend fun postponeUpdate(version: String, at: Long) = store.edit {
+        it[UPDATE_POSTPONED] = version
+        it[UPDATE_POSTPONED_AT] = at
     }.let {}
 
     private companion object {
@@ -147,5 +168,8 @@ class SettingsStore(context: Context) {
         val LAST_UPDATE_CHECK = longPreferencesKey("derniere_verification")
         val UPDATE_VERSION = stringPreferencesKey("maj_version")
         val UPDATE_URL = stringPreferencesKey("maj_adresse")
+        val UPDATE_SHA256 = stringPreferencesKey("maj_empreinte")
+        val UPDATE_POSTPONED = stringPreferencesKey("maj_reportee")
+        val UPDATE_POSTPONED_AT = longPreferencesKey("maj_reportee_le")
     }
 }

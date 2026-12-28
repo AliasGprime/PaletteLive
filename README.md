@@ -19,7 +19,7 @@ Il faut Android 8 ou plus récent.
 2. Touchez le fichier `PaletteLive-….apk` pour le télécharger, puis ouvrez-le.
 3. Android demande d'autoriser l'installation depuis votre navigateur : acceptez, puis touchez **Installer**.
 
-Les nouvelles versions s'installent par-dessus l'ancienne, sans perdre vos réglages. L'application vérifie au plus une fois par jour s'il en existe une.
+Les nouvelles versions s'installent par-dessus l'ancienne, sans perdre vos réglages. L'application vérifie à l'ouverture s'il en existe une et propose de l'installer.
 
 ## Ce qu'elle fait
 
@@ -29,7 +29,7 @@ Les nouvelles versions s'installent par-dessus l'ancienne, sans perdre vos régl
 - **Équipe** : formation, meneurs, statistiques triables, fiches de joueurs, blessés, transactions et espoirs.
 - **Autres équipes** : calendrier, formation et statistiques des 32 équipes, et tous les matchs du jour.
 - **Nouvelles** de plusieurs médias, ouvertes sur leur site.
-- **Alertes**, chacune au choix : rappel avant le match, début, but des Canadiens, but de l'adversaire (marqueur, passeurs, score) et résultat final. Un but refusé corrige l'alerte déjà affichée.
+- **Alertes**, chacune au choix : rappel avant le match, début, but des Canadiens, but de l'adversaire (marqueur, passeurs, score) et résultat final. Un but refusé corrige l'alerte déjà affichée. Chaque alerte a son propre son, au choix.
 - **Délai anti-divulgâcheur** de 0 à 120 secondes, pour que les alertes ne devancent pas la télé.
 - **Widget** petit ou moyen : prochain match, score en direct ou dernier résultat.
 - **Simulateur** qui rejoue le dernier match en accéléré pour tout essayer.

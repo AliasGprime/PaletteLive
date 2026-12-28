@@ -15,8 +15,6 @@ import io.github.aliasgprime.palettelive.R
 import io.github.aliasgprime.palettelive.data.LoadError
 import io.github.aliasgprime.palettelive.data.Source
 import io.github.aliasgprime.palettelive.data.other.REPOSITORY_URL
-import io.github.aliasgprime.palettelive.data.other.UpdateChecker
-import io.github.aliasgprime.palettelive.data.store.Settings
 import io.github.aliasgprime.palettelive.data.store.SourceStatusEntity
 import io.github.aliasgprime.palettelive.data.store.ThemeMode
 import io.github.aliasgprime.palettelive.ui.*
@@ -32,7 +30,7 @@ fun SettingsScreen(alerts: @Composable () -> Unit, simulator: @Composable () -> 
     val store = container.settings
 
     RefreshableList(refreshing = false, onRefresh = {}) {
-        if (hasUpdate(settings)) item(key = "maj") { UpdateBanner() }
+        availableUpdate(settings)?.let { item(key = "maj") { UpdateBanner(it) } }
         item(key = "alertes") { alerts() }
         item(key = "sans-score") {
             Panel {
@@ -96,28 +94,6 @@ fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, deta
     }
 }
 
-/** Une version plus récente que celle installée a été trouvée. */
-fun hasUpdate(settings: Settings): Boolean =
-    settings.updateUrl != null && settings.updateVersion?.let { UpdateChecker.compare(it, BuildConfig.VERSION_NAME) > 0 } == true
-
-@Composable
-fun UpdateBanner() {
-    val settings = LocalSettings.current
-    val navigator = LocalNavigator.current
-    val version = settings.updateVersion ?: return
-    val url = settings.updateUrl ?: return
-    Panel {
-        Row(
-            Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(stringResource(R.string.update_available, version), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            Button(onClick = { navigator.web(url) }) { Text(stringResource(R.string.update_download)) }
-        }
-    }
-}
-
 @Composable
 private fun SourcesPanel() {
     val repository = LocalContainer.current.repository
@@ -171,6 +147,7 @@ private fun AboutPanel() {
     val container = LocalContainer.current
     val navigator = LocalNavigator.current
     val scope = rememberCoroutineScope()
+    val update = availableUpdate(LocalSettings.current)
     var result by remember { mutableStateOf<Int?>(null) }
     var checking by remember { mutableStateOf(false) }
     Column {
@@ -182,11 +159,12 @@ private fun AboutPanel() {
                     enabled = !checking,
                     onClick = {
                         checking = true
+                        result = null
                         scope.launch {
                             result = try {
-                                val update = container.updates.newerThan(BuildConfig.VERSION_NAME)
-                                container.settings.setUpdate(System.currentTimeMillis(), update?.version, update?.url)
-                                if (update == null) R.string.update_none else null
+                                val found = container.updates.newerThan(BuildConfig.VERSION_NAME)
+                                container.settings.setUpdate(System.currentTimeMillis(), found)
+                                if (found == null) R.string.update_none else null
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (_: Exception) {
@@ -195,8 +173,13 @@ private fun AboutPanel() {
                             checking = false
                         }
                     },
-                ) { Text(stringResource(R.string.update_check)) }
+                ) { Text(stringResource(if (checking) R.string.update_checking else R.string.update_check)) }
                 result?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
+                // Le bandeau du haut est hors de vue ici : la réponse doit apparaître sous le bouton.
+                update?.let {
+                    Text(stringResource(R.string.update_available, it.version), style = MaterialTheme.typography.titleMedium)
+                    UpdateAction(it)
+                }
                 OutlinedButton(onClick = { navigator.web(REPOSITORY_URL) }) { Text(stringResource(R.string.source_code)) }
                 for ((title, body) in listOf(
                     R.string.legal to R.string.legal_body,

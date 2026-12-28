@@ -33,8 +33,6 @@ fun HomeScreen(onAllGames: () -> Unit, onNews: () -> Unit) {
     val now = rememberNow()
     val settings = LocalSettings.current
 
-    LaunchedEffect(Unit) { container.checkForUpdate() }
-
     fun reload(force: Boolean) {
         scope.launch { repository.schedule().refresh(force) }
         scope.launch { repository.standings().refresh(force) }
@@ -43,7 +41,7 @@ fun HomeScreen(onAllGames: () -> Unit, onNews: () -> Unit) {
     }
 
     RefreshableList(refreshing = schedule.loading && schedule.data != null, onRefresh = { reload(true) }) {
-        if (hasUpdate(settings)) item(key = "maj") { UpdateBanner() }
+        availableUpdate(settings)?.let { item(key = "maj") { UpdateBanner(it) } }
         item(key = "carte") {
             LoadedContent(schedule, { reload(true) }) { games ->
                 Column {

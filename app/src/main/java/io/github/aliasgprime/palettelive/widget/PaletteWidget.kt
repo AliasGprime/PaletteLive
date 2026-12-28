@@ -1,15 +1,19 @@
 package io.github.aliasgprime.palettelive.widget
 
 import android.content.Context
+import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
@@ -91,12 +95,13 @@ private fun Content(model: WidgetModel) {
         )
         val number = if (wide) (if (tall) 48f else 34f) else 26f
         val code = if (wide) (if (tall) 32f else 24f) else 18f
+        val logo = if (wide) (if (tall) 64.dp else 40.dp) else 32.dp
         if (tall && !wide) {
             // Format étroit et haut : une ligne par équipe, comme au tableau indicateur.
-            TeamLine(model.away, model.awayScore)
-            TeamLine(model.home, model.homeScore)
+            TeamLine(model.away, model.awayLogo, model.awayScore)
+            TeamLine(model.home, model.homeLogo, model.homeScore)
         } else Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(model.away, style = text(code, White, bold = true))
+            TeamMark(model.away, model.awayLogo, logo, code)
             Spacer(GlanceModifier.width(if (wide) 14.dp else 6.dp))
             if (model.awayScore != null && model.homeScore != null) {
                 Text("${model.awayScore}–${model.homeScore}", style = text(number, White, bold = true), maxLines = 1)
@@ -104,7 +109,7 @@ private fun Content(model: WidgetModel) {
                 Text("@", style = text(code, Muted))
             }
             Spacer(GlanceModifier.width(if (wide) 14.dp else 6.dp))
-            Text(model.home, style = text(code, White, bold = true))
+            TeamMark(model.home, model.homeLogo, logo, code)
         }
         val status = if (model.hidden) context.getString(R.string.score_hidden) else model.status
         Text(status, style = text(if (wide) (if (tall) 18f else 15f) else 14f, White, center = true), maxLines = 2)
@@ -113,10 +118,20 @@ private fun Content(model: WidgetModel) {
     }
 }
 
+/** Logo de l'équipe ou, à défaut, son code. Le widget entier porte déjà une description pour TalkBack. */
 @Composable
-private fun TeamLine(team: String, score: Int?) {
+private fun TeamMark(code: String, logo: Bitmap?, size: Dp, codeSize: Float) {
+    if (logo == null) {
+        Text(code, style = text(codeSize, White, bold = true), maxLines = 1)
+    } else {
+        Image(ImageProvider(logo), contentDescription = null, GlanceModifier.size(size), contentScale = ContentScale.Fit)
+    }
+}
+
+@Composable
+private fun TeamLine(team: String, logo: Bitmap?, score: Int?) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(team, style = text(28f, White, bold = true))
+        TeamMark(team, logo, 52.dp, 28f)
         if (score != null) {
             Spacer(GlanceModifier.width(16.dp))
             Text("$score", style = text(34f, White, bold = true))

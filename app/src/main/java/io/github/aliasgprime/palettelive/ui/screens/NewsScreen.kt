@@ -21,7 +21,7 @@ fun MoreScreen(entries: List<Triple<Int, Int, Any>>) {
     val navigator = LocalNavigator.current
     val settings = LocalSettings.current
     RefreshableList(refreshing = false, onRefresh = {}) {
-        if (hasUpdate(settings)) item(key = "maj") { UpdateBanner() }
+        availableUpdate(settings)?.let { item(key = "maj") { UpdateBanner(it) } }
         item(key = "sections") {
             Panel {
                 entries.forEachIndexed { index, (title, detail, route) ->

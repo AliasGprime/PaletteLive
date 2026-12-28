@@ -44,6 +44,13 @@
 - La LNH publie un tableau des séries dès l'automne. Tant qu'il reste des matchs de saison à jouer et qu'aucune série n'est
   commencée, il est présenté comme une projection.
 
+- **Son par alerte** : Android fige le son d'un canal de notification à sa création. Changer de son crée donc un nouveau
+  canal et supprime l'ancien; l'importance et la vibration choisies dans Android sont reprises. Le canal fait foi : le son
+  n'est pas enregistré ailleurs. Les sons fournis sont originaux et calculés par `tools/sons.py`.
+- **Mise à jour** : vérifiée à l'ouverture (au plus aux 5 minutes) et une fois par jour en arrière-plan. L'APK est
+  téléchargé dans le cache, son empreinte SHA-256 est comparée à celle de GitHub, puis Android demande la confirmation.
+- **Logos du widget** : chargés à l'exécution comme ceux de l'application. Le score s'affiche d'abord, sans les attendre.
+
 ## Validation des développeurs Android (vérifié le 26 décembre 2026)
 
 Google exige que les applications soient liées à un développeur vérifié au Brésil, en Indonésie, à Singapour et en

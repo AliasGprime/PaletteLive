@@ -94,9 +94,13 @@ class OtherSourcesTest {
 
     @Test
     fun updates() {
-        val body = """{"tag_name":"v1.2.0","assets":[{"name":"PaletteLive-1.2.0.apk","browser_download_url":"$REPOSITORY_URL/releases/download/v1.2.0/PaletteLive-1.2.0.apk"}]}"""
+        val body = """{"tag_name":"v1.2.0","assets":[{"name":"PaletteLive-1.2.0.apk","browser_download_url":"$REPOSITORY_URL/releases/download/v1.2.0/PaletteLive-1.2.0.apk","digest":"sha256:abc"}]}"""
         assertEquals("1.2.0", UpdateChecker.parse(body, "1.1.9")?.version)
         assertTrue(UpdateChecker.parse(body, "1.0.0")!!.url.endsWith(".apk"))
+        assertEquals("abc", UpdateChecker.parse(body, "1.0.0")!!.sha256)
+        // Un fichier hébergé ailleurs n'est jamais proposé.
+        val elsewhere = UpdateChecker.parse(body.replace(REPOSITORY_URL, "https://example.com"), "1.0.0")!!
+        assertEquals("$REPOSITORY_URL/releases/latest", elsewhere.url)
         assertNull(UpdateChecker.parse(body, "1.2.0"))
         assertNull(UpdateChecker.parse(body, "1.10.0"))
     }

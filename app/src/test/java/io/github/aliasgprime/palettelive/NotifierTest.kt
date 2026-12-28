@@ -2,6 +2,7 @@ package io.github.aliasgprime.palettelive
 
 import android.app.Application
 import android.app.Notification
+import android.app.NotificationChannel
 import android.app.NotificationManager
 import androidx.core.content.getSystemService
 import androidx.test.core.app.ApplicationProvider
@@ -31,8 +32,35 @@ class NotifierTest {
 
     @Test
     fun oneChannelPerAlertType() {
-        val ids = manager.notificationChannels.map { it.id }
-        assertTrue(ids.containsAll(AlertChannel.entries.map { it.id }))
+        notifier.createChannels()
+        assertEquals(AlertChannel.entries.size, manager.notificationChannels.size)
+        val sounds = AlertChannel.entries.filter { it.sound != null }.map { notifier.sound(it) }
+        assertEquals(5, sounds.filterNotNull().toSet().size)
+    }
+
+    @Test
+    fun soundChangeKeepsOtherSettingsAndOtherAlerts() {
+        val before = notifier.sound(AlertChannel.OPPONENT_GOAL)
+        repeat(3) { assertTrue(notifier.setSound(AlertChannel.MY_GOAL, AlertSound.DRUMS.uri(app))) }
+        assertEquals(AlertSound.DRUMS.uri(app), notifier.sound(AlertChannel.MY_GOAL))
+        assertEquals(before, notifier.sound(AlertChannel.OPPONENT_GOAL))
+        assertEquals(AlertChannel.entries.size, manager.notificationChannels.size)
+        notifier.setSound(AlertChannel.MY_GOAL, null)
+        notifier.createChannels()
+        assertNull(notifier.sound(AlertChannel.MY_GOAL))
+    }
+
+    @Test
+    fun channelsFromEarlierVersionsReceiveTheirSound() {
+        manager.notificationChannels.forEach { manager.deleteNotificationChannel(it.id) }
+        manager.createNotificationChannel(NotificationChannel("but_canadiens", "a", NotificationManager.IMPORTANCE_LOW))
+        val custom = NotificationChannel("resultat", "b", NotificationManager.IMPORTANCE_HIGH)
+        custom.setSound(AlertSound.POST.uri(app), ALERT_AUDIO)
+        manager.createNotificationChannel(custom)
+        notifier.createChannels()
+        assertEquals(AlertSound.SIREN.uri(app), notifier.sound(AlertChannel.MY_GOAL))
+        assertEquals(AlertSound.POST.uri(app), notifier.sound(AlertChannel.FINAL))
+        assertEquals(NotificationManager.IMPORTANCE_LOW, manager.notificationChannels.single { it.id.startsWith("but_canadiens") }.importance)
     }
 
     @Test

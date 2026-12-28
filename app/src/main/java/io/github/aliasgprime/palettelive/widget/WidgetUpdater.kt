@@ -3,6 +3,7 @@ package io.github.aliasgprime.palettelive.widget
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.graphics.Bitmap
 import androidx.core.content.getSystemService
 import androidx.glance.appwidget.updateAll
 import io.github.aliasgprime.palettelive.data.Repository
@@ -23,6 +24,10 @@ data class WidgetModel(
     val heading: WidgetHeading = WidgetHeading.EMPTY,
     val away: String = "",
     val home: String = "",
+    /** Absents tant qu'ils ne sont pas chargés, ou si « Logos et photos » est désactivé : le code de l'équipe les remplace. */
+    val awayLogo: Bitmap? = null,
+    val homeLogo: Bitmap? = null,
+    val logoUrls: List<String> = emptyList(),
     val awayScore: Int? = null,
     val homeScore: Int? = null,
     /** Heure de la mise au jeu, période et temps, ou « Final ». */
@@ -40,6 +45,7 @@ class WidgetUpdater(
     private val repository: Repository,
     private val settings: SettingsStore,
     private val labels: Labels,
+    private val logos: WidgetLogos,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val _model = MutableStateFlow(WidgetModel())
@@ -56,7 +62,7 @@ class WidgetUpdater(
 
     /** Suit le calendrier et les réglages tant que l'application vit. */
     suspend fun watch() {
-        val relevant = settings.flow.map { listOf(it.hideScores, it.revealedBefore, it.revealedGames, it.spoilerDelaySeconds) }
+        val relevant = settings.flow.map { listOf(it.hideScores, it.revealedBefore, it.revealedGames, it.spoilerDelaySeconds, it.images) }
             .distinctUntilChanged()
         combine(relevant, repository.schedule().state.map { it.fetchedAt }.distinctUntilChanged()) { _, _ -> }
             .collect { refresh() }
@@ -69,13 +75,25 @@ class WidgetUpdater(
     }
 
     suspend fun refresh() {
+        show()
+        // Le score d'abord : un logo lent ne le retarde jamais.
+        if (isPlaced() && logos.load(_model.value.logoUrls)) show()
+    }
+
+    private suspend fun show() {
         val next = compute()
         val previous = _model.value
         _model.value = next
         if (next != previous && isPlaced()) PaletteWidget().updateAll(context)
     }
 
-    suspend fun compute(): WidgetModel {
+    private suspend fun compute(): WidgetModel {
+        val model = content()
+        if (!settings.current().images) return model.copy(logoUrls = emptyList())
+        return model.copy(awayLogo = logos.get(model.logoUrls.getOrNull(0)), homeLogo = logos.get(model.logoUrls.getOrNull(1)))
+    }
+
+    private suspend fun content(): WidgetModel {
         val resource = repository.schedule()
         val games = resource.cached()
         val current = settings.current()
@@ -112,6 +130,7 @@ class WidgetUpdater(
             },
             away = game.away.team.abbrev,
             home = game.home.team.abbrev,
+            logoUrls = listOf(game.away.team, game.home.team).map { it.darkLogo ?: it.logo.orEmpty() }.takeIf { it.none(String::isEmpty) }.orEmpty(),
             awayScore = game.away.score.takeIf { !hidden && !ahead },
             homeScore = game.home.score.takeIf { !hidden && !ahead },
             status = when {

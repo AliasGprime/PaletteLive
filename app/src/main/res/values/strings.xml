@@ -313,7 +313,13 @@
     <string name="about">À propos</string>
     <string name="version">Version %1$s</string>
     <string name="update_available">La version %1$s est disponible</string>
-    <string name="update_download">Télécharger</string>
+    <string name="update_text">Vos réglages seront gardés. La première fois, Android peut vous demander d’autoriser PaletteLive à installer des applications.</string>
+    <string name="update_install">Installer</string>
+    <string name="update_later">Plus tard</string>
+    <string name="update_downloading">Téléchargement… %1$d %%</string>
+    <string name="update_download_failed">Le téléchargement n’a pas fonctionné.</string>
+    <string name="update_browser">Ouvrir dans le navigateur</string>
+    <string name="update_checking">Vérification…</string>
     <string name="update_none">Vous avez la dernière version.</string>
     <string name="update_check">Vérifier les mises à jour</string>
     <string name="update_failed">Vérification impossible pour le moment.</string>
