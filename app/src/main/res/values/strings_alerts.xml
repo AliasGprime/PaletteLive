@@ -134,7 +134,7 @@
     <!-- Widget -->
     <string name="widget_small">Score, petit</string>
     <string name="widget_medium">Score, moyen</string>
-    <string name="widget_description">Prochain match, score en direct ou dernier résultat des Canadiens</string>
+    <string name="widget_description">Match du jour et score en direct des Canadiens. Invisible quand il n’y a pas de match.</string>
     <string name="widget_updated">Mis à jour à %1$s</string>
     <string name="widget_empty">Ouvrez PaletteLive pour charger le calendrier.</string>
     <string name="widget_preview_team" translatable="false">MTL</string>

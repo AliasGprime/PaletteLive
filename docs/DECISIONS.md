@@ -49,6 +49,9 @@
   n'est pas enregistré ailleurs. Les sons fournis sont originaux et calculés par `tools/sons.py`.
 - **Mise à jour** : vérifiée à l'ouverture (au plus aux 5 minutes) et une fois par jour en arrière-plan. L'APK est
   téléchargé dans le cache, son empreinte SHA-256 est comparée à celle de GitHub, puis Android demande la confirmation.
+- **Widget invisible hors match** : demandé par la personne propriétaire. Il apparaît à midi le jour du match (ou une heure
+  avant un match qui commence plus tôt que 13 h) et disparaît dès la fin. Une alarme exacte le fait apparaître à l'heure;
+  si le suivi en direct est arrêté, le calendrier est relu aux 30 minutes. Invisible, il ne réagit pas au toucher.
 - **Logos du widget** : chargés à l'exécution comme ceux de l'application. Le score s'affiche d'abord, sans les attendre.
 
 ## Validation des développeurs Android (vérifié le 26 décembre 2026)

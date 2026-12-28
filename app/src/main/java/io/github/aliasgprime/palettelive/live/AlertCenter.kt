@@ -64,6 +64,9 @@ class AlertCenter(
         val plan = AlarmPlanner.plan(candidates, settings.current(), now, trackForWidget = widget.isPlaced())
         _plan.value = plan
         schedule(AlarmReceiver.ACTION_REMINDER, plan.reminder)
+        val widgetAt = if (widget.isPlaced()) widget.nextCheck() else null
+        val widgetAlarm = pending(AlarmReceiver.ACTION_WIDGET, 0)
+        if (widgetAt == null) alarms.cancel(widgetAlarm) else setAlarm(widgetAt, widgetAlarm)
         val tracking = plan.tracking
         if (tracking != null && tracking.atMillis <= now) {
             startTracking(tracking.game)
@@ -93,6 +96,13 @@ class AlertCenter(
             settings.setLastReminder(AlarmPlanner.reminderKey(game))
         }
         replan()
+    }
+
+    /** Fait apparaître ou disparaître le widget. Pendant un suivi, le match est déjà à jour : aucun appel de plus. */
+    suspend fun checkWidget() {
+        widget.refresh()
+        if (widget.isFollowing) replan() else refreshAndReplan(force = true)
+        widget.refresh()
     }
 
     /** Démarre le service. Android peut le refuser en arrière-plan : on prévient alors l'utilisateur. */

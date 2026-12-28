@@ -37,6 +37,7 @@ import androidx.glance.unit.ColorProvider
 import io.github.aliasgprime.palettelive.R
 import io.github.aliasgprime.palettelive.container
 import io.github.aliasgprime.palettelive.live.Notifier
+import kotlinx.coroutines.launch
 
 private val SMALL = DpSize(110.dp, 90.dp)
 private val SMALL_TALL = DpSize(110.dp, 150.dp)
@@ -48,7 +49,7 @@ private val White = ColorProvider(Color.White)
 private val Muted = ColorProvider(Color(0xFFBECBEA))
 private val Red = ColorProvider(Color(0xFFFF8A8F))
 
-/** Prochain match, score en direct ou dernier résultat. Même contenu pour les deux formats. */
+/** Match du jour, puis score en direct; invisible le reste du temps. Même contenu pour les deux formats. */
 class PaletteWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(SMALL, SMALL_TALL, MEDIUM, MEDIUM_TALL))
 
@@ -64,6 +65,11 @@ class PaletteWidget : GlanceAppWidget() {
 
 @Composable
 private fun Content(model: WidgetModel) {
+    if (model.heading == WidgetHeading.HIDDEN) {
+        // Ni fond ni action : toucher un endroit vide de l'écran ne doit rien ouvrir.
+        Box(GlanceModifier.fillMaxSize()) {}
+        return
+    }
     val context = LocalContext.current
     val wide = LocalSize.current.width >= MEDIUM.width
     val tall = LocalSize.current.height >= SMALL_TALL.height
@@ -84,10 +90,9 @@ private fun Content(model: WidgetModel) {
         Text(
             (if (live) "● " else "") + context.getString(
                 when (model.heading) {
-                    WidgetHeading.NEXT -> R.string.hero_next
                     WidgetHeading.LIVE -> R.string.hero_live
                     WidgetHeading.SIMULATION -> R.string.simulation
-                    else -> R.string.hero_last
+                    else -> R.string.hero_next
                 },
             ),
             style = text(if (tall) 14f else 12f, if (live) Red else Muted),
@@ -147,10 +152,17 @@ private fun text(size: Float, color: ColorProvider, bold: Boolean = false, cente
     textAlign = if (center) TextAlign.Center else null,
 )
 
-class SmallWidgetReceiver : GlanceAppWidgetReceiver() {
+abstract class PaletteWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = PaletteWidget()
+
+    /** Premier widget posé : ses alarmes sont à programmer. */
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        val container = context.container
+        container.scope.launch { container.alerts.replan() }
+    }
 }
 
-class MediumWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = PaletteWidget()
-}
+class SmallWidgetReceiver : PaletteWidgetReceiver()
+
+class MediumWidgetReceiver : PaletteWidgetReceiver()

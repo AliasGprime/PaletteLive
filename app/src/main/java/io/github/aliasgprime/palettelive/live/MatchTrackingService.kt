@@ -141,7 +141,7 @@ class MatchTrackingService : LifecycleService() {
     private suspend fun finish(feed: GameFeed, simulated: Boolean) {
         val container = container
         if (simulated) {
-            // Le temps de voir le résultat simulé dans la notification et le widget.
+            // Le temps de voir le résultat simulé dans la notification.
             delay(15_000)
             container.widget.publish(null)
         } else {

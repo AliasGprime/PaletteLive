@@ -8,8 +8,7 @@ import androidx.core.content.getSystemService
 import androidx.glance.appwidget.updateAll
 import io.github.aliasgprime.palettelive.data.Repository
 import io.github.aliasgprime.palettelive.data.store.SettingsStore
-import io.github.aliasgprime.palettelive.logic.HeroState
-import io.github.aliasgprime.palettelive.logic.heroState
+import io.github.aliasgprime.palettelive.logic.widgetWindow
 import io.github.aliasgprime.palettelive.model.*
 import io.github.aliasgprime.palettelive.ui.Labels
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +29,7 @@ data class WidgetModel(
     val logoUrls: List<String> = emptyList(),
     val awayScore: Int? = null,
     val homeScore: Int? = null,
-    /** Heure de la mise au jeu, période et temps, ou « Final ». */
+    /** Heure de la mise au jeu, ou période et temps. */
     val status: String = "",
     val detail: String? = null,
     val hidden: Boolean = false,
@@ -38,7 +37,8 @@ data class WidgetModel(
     val description: String = "",
 )
 
-enum class WidgetHeading { NEXT, LIVE, RESULT, BREAK, EMPTY, SIMULATION }
+/** `HIDDEN` : aucun match à montrer, le widget est invisible. `EMPTY` : le calendrier n'a jamais été chargé. */
+enum class WidgetHeading { NEXT, LIVE, HIDDEN, EMPTY, SIMULATION }
 
 class WidgetUpdater(
     private val context: Context,
@@ -46,6 +46,7 @@ class WidgetUpdater(
     private val settings: SettingsStore,
     private val labels: Labels,
     private val logos: WidgetLogos,
+    private val isFinished: suspend (Long) -> Boolean,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val _model = MutableStateFlow(WidgetModel())
@@ -54,6 +55,8 @@ class WidgetUpdater(
     /** Dernier relevé sorti du délai anti-divulgâcheur. Le widget ne doit jamais devancer les alertes. */
     @Volatile
     private var live: Pair<Game, Long>? = null
+
+    val isFollowing: Boolean get() = live != null
 
     fun isPlaced(): Boolean {
         val manager = context.getSystemService<AppWidgetManager>() ?: return false
@@ -99,34 +102,40 @@ class WidgetUpdater(
         val current = settings.current()
         val now = clock()
         val tracked = live
-        if (tracked != null) return of(tracked.first, WidgetHeading.LIVE, tracked.second, hidesScore(tracked.first, current))
+        if (tracked != null) {
+            val (game, at) = tracked
+            if (!game.phase.isLive && !game.phase.isAhead) return HIDDEN
+            return of(game, at, hidesScore(game, current))
+        }
         if (games == null) return WidgetModel()
         val at = resource.state.value.fetchedAt
-        return when (val hero = heroState(games, now)) {
-            is HeroState.Live -> {
-                // Sans suivi, le calendrier peut devancer le délai anti-divulgâcheur : on tait le score.
-                val early = current.spoilerDelaySeconds > 0
-                of(hero.game, WidgetHeading.LIVE, at, hidesScore(hero.game, current) || early)
-            }
-            is HeroState.Upcoming -> of(hero.game, WidgetHeading.NEXT, at, false)
-            is HeroState.Result -> of(hero.game, WidgetHeading.RESULT, at, hidesScore(hero.game, current))
-            is HeroState.Break -> hero.next?.let { of(it, WidgetHeading.NEXT, at, false) }
-                ?: hero.last?.let { of(it, WidgetHeading.BREAK, at, hidesScore(it, current)) }
-                ?: WidgetModel()
-        }
+        val game = widgetWindow(unfinished(games, now), now).game ?: return HIDDEN
+        // Sans suivi, le calendrier peut devancer le délai anti-divulgâcheur : on tait le score.
+        val early = game.phase.isLive && current.spoilerDelaySeconds > 0
+        return of(game, at, hidesScore(game, current) || early)
     }
+
+    /** Prochain moment où le widget doit apparaître ou être revérifié. */
+    suspend fun nextCheck(): Long? {
+        val games = repository.schedule().cached() ?: return null
+        val now = clock()
+        return widgetWindow(unfinished(games, now), now).nextCheck
+    }
+
+    /** Le suivi connaît la fin d'un match avant le calendrier en cache. */
+    private suspend fun unfinished(games: List<Game>, now: Long) =
+        games.filterNot { it.startMillis in now - DAY..now && isFinished(it.id) }
 
     private fun hidesScore(game: Game, s: io.github.aliasgprime.palettelive.data.store.Settings) = s.hides(game.id, game.startMillis)
 
-    private fun of(game: Game, heading: WidgetHeading, at: Long?, hidden: Boolean): WidgetModel {
+    private fun of(game: Game, at: Long?, hidden: Boolean): WidgetModel {
         val ahead = game.phase.isAhead
         return WidgetModel(
             gameId = game.id,
             heading = when {
                 game.id < 0 -> WidgetHeading.SIMULATION
-                game.phase == GamePhase.FINAL && heading == WidgetHeading.LIVE -> WidgetHeading.RESULT
                 ahead -> WidgetHeading.NEXT
-                else -> heading
+                else -> WidgetHeading.LIVE
             },
             away = game.away.team.abbrev,
             home = game.home.team.abbrev,
@@ -146,6 +155,8 @@ class WidgetUpdater(
     }
 
     private companion object {
+        const val DAY = 24 * 3_600_000L
+        val HIDDEN = WidgetModel(heading = WidgetHeading.HIDDEN)
         val RECEIVERS = listOf(SmallWidgetReceiver::class.java, MediumWidgetReceiver::class.java)
     }
 }

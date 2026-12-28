@@ -42,9 +42,9 @@ class AppContainer(context: Context) {
     val installer = UpdateInstaller(context, http, scope)
     val labels = Labels(context.resources)
     val notifier = Notifier(context)
-    val widget = WidgetUpdater(context, repository, settings, labels, WidgetLogos(context))
     private val texts = AlertTexts(context.resources, labels)
     val processor = AlertProcessor(dao, texts, notifier)
+    val widget = WidgetUpdater(context, repository, settings, labels, WidgetLogos(context), processor::isFinished)
     val alerts = AlertCenter(context, repository, settings, processor, texts, notifier, widget)
 
     fun start(context: Context) {

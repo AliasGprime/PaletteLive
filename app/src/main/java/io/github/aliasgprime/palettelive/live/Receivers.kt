@@ -24,6 +24,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 async(container.scope) { container.alerts.replan() }
             }
             ACTION_REMINDER -> async(container.scope) { container.alerts.remind(gameId) }
+            ACTION_WIDGET -> async(container.scope) { container.alerts.checkWidget() }
             ACTION_TEST -> container.notifier.post(
                 AlertContent(
                     AlertChannel.MY_GOAL, "essai", context.getString(R.string.test_alert_title),
@@ -36,6 +37,7 @@ class AlarmReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_REMINDER = "io.github.aliasgprime.palettelive.RAPPEL"
         const val ACTION_TRACK = "io.github.aliasgprime.palettelive.SUIVI"
+        const val ACTION_WIDGET = "io.github.aliasgprime.palettelive.WIDGET"
         const val ACTION_TEST = "io.github.aliasgprime.palettelive.ESSAI"
         const val EXTRA_GAME = "match"
     }
