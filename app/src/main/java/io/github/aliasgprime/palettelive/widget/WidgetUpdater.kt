@@ -35,6 +35,8 @@ data class WidgetModel(
     val hidden: Boolean = false,
     val updatedAt: Long? = null,
     val description: String = "",
+    /** `null` si les alertes sont désactivées : le haut-parleur n'aurait aucun effet. */
+    val muted: Boolean? = null,
 )
 
 /** `HIDDEN` : aucun match à montrer, le widget est invisible. `EMPTY` : le calendrier n'a jamais été chargé. */
@@ -65,7 +67,7 @@ class WidgetUpdater(
 
     /** Suit le calendrier et les réglages tant que l'application vit. */
     suspend fun watch() {
-        val relevant = settings.flow.map { listOf(it.hideScores, it.revealedBefore, it.revealedGames, it.spoilerDelaySeconds, it.images) }
+        val relevant = settings.flow.map { listOf(it.hideScores, it.revealedBefore, it.revealedGames, it.spoilerDelaySeconds, it.images, it.alertsEnabled, it.alertsMuted) }
             .distinctUntilChanged()
         combine(relevant, repository.schedule().state.map { it.fetchedAt }.distinctUntilChanged()) { _, _ -> }
             .collect { refresh() }
@@ -91,8 +93,11 @@ class WidgetUpdater(
     }
 
     private suspend fun compute(): WidgetModel {
-        val model = content()
-        if (!settings.current().images) return model.copy(logoUrls = emptyList())
+        val current = settings.current()
+        val content = content()
+        val visible = content.heading != WidgetHeading.HIDDEN && content.heading != WidgetHeading.EMPTY
+        val model = content.copy(muted = current.alertsMuted.takeIf { visible && current.alertsEnabled })
+        if (!current.images) return model.copy(logoUrls = emptyList())
         return model.copy(awayLogo = logos.get(model.logoUrls.getOrNull(0)), homeLogo = logos.get(model.logoUrls.getOrNull(1)))
     }
 

@@ -128,6 +128,13 @@ fun AlertsPanel() {
                     }
                 }
                 Line()
+                SwitchRow(
+                    stringResource(R.string.alerts_muted),
+                    settings.alertsMuted,
+                    { scope.launch { store.setAlertsMuted(it) } },
+                    stringResource(R.string.alerts_muted_detail),
+                )
+                Line()
                 SwitchRow(stringResource(R.string.alert_reminder), settings.reminder, { scope.launch { store.setReminder(it) } })
                 if (settings.reminder) {
                     Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp)) {

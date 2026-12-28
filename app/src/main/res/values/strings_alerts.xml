@@ -11,6 +11,8 @@
     <string name="channel_opponent_goal_detail">Marqueur, passeurs et score.</string>
     <string name="channel_final">Résultat final</string>
     <string name="channel_final_detail">Dès que le match est terminé.</string>
+    <string name="channel_muted">Alertes en mode muet</string>
+    <string name="channel_muted_detail">Toutes les alertes passent par ici, sans son, quand le mode muet est activé.</string>
     <string name="channel_tracking">Match en cours</string>
     <string name="channel_tracking_detail">Score permanent et silencieux pendant le suivi d’un match.</string>
 
@@ -65,6 +67,8 @@
     <string name="alerts">Alertes</string>
     <string name="alerts_enable">Recevoir des alertes</string>
     <string name="alerts_enable_detail">Rappel, début, buts et résultat des matchs des Canadiens.</string>
+    <string name="alerts_muted">Mode muet</string>
+    <string name="alerts_muted_detail">Les alertes s’affichent et vibrent, sans son. Le haut-parleur du widget fait la même chose.</string>
     <string name="alerts_invite_title">Ne manquez aucun but</string>
     <string name="alerts_invite_text">Recevez un rappel avant le match, chaque but et le résultat final.</string>
     <string name="alerts_invite_accept">Activer les alertes</string>
@@ -136,6 +140,8 @@
     <string name="widget_medium">Score, moyen</string>
     <string name="widget_description">Match du jour et score en direct des Canadiens. Invisible quand il n’y a pas de match.</string>
     <string name="widget_updated">Mis à jour à %1$s</string>
+    <string name="widget_mute">Couper le son des alertes</string>
+    <string name="widget_unmute">Rétablir le son des alertes</string>
     <string name="widget_empty">Ouvrez PaletteLive pour charger le calendrier.</string>
     <string name="widget_preview_team" translatable="false">MTL</string>
 </resources>

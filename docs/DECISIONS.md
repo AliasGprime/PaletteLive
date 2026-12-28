@@ -47,6 +47,9 @@
 - **Son par alerte** : Android fige le son d'un canal de notification à sa création. Changer de son crée donc un nouveau
   canal et supprime l'ancien; l'importance et la vibration choisies dans Android sont reprises. Le canal fait foi : le son
   n'est pas enregistré ailleurs. Les sons fournis sont originaux et calculés par `tools/sons.py`.
+- **Mode muet** : Android ne permet pas de taire un canal à la demande. Les alertes passent donc par un canal « muet »
+  commun, qui s'affiche et vibre sans son. Un type d'alerte déjà silencieux ou bloqué dans Android garde son canal. Le
+  mode reste actif jusqu'à ce qu'on le désactive. Le haut-parleur du widget n'apparaît que si les alertes sont activées.
 - **Mise à jour** : vérifiée à l'ouverture (au plus aux 5 minutes) et une fois par jour en arrière-plan. L'APK est
   téléchargé dans le cache, son empreinte SHA-256 est comparée à celle de GitHub, puis Android demande la confirmation.
 - **Widget invisible hors match** : demandé par la personne propriétaire. Il apparaît à midi le jour du match (ou une heure

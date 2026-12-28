@@ -24,6 +24,8 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 data class Settings(
     /** Activé quand l'utilisateur accepte les alertes; aucun suivi en arrière-plan avant. */
     val alertsEnabled: Boolean = false,
+    /** Les alertes arrivent, sans son. */
+    val alertsMuted: Boolean = false,
     /** L'invitation de l'accueil a été écartée. */
     val alertsDismissed: Boolean = false,
     val reminder: Boolean = true,
@@ -74,6 +76,7 @@ class SettingsStore(context: Context) {
         val d = Settings()
         return Settings(
             alertsEnabled = p[ALERTS] ?: d.alertsEnabled,
+            alertsMuted = p[ALERTS_MUTED] ?: d.alertsMuted,
             alertsDismissed = p[ALERTS_DISMISSED] ?: d.alertsDismissed,
             reminder = p[REMINDER] ?: d.reminder,
             reminderMinutes = p[REMINDER_MINUTES] ?: d.reminderMinutes,
@@ -99,6 +102,8 @@ class SettingsStore(context: Context) {
     }
 
     suspend fun setAlertsEnabled(v: Boolean) = store.edit { it[ALERTS] = v }.let {}
+    suspend fun setAlertsMuted(v: Boolean) = store.edit { it[ALERTS_MUTED] = v }.let {}
+    suspend fun toggleAlertsMuted() = store.edit { it[ALERTS_MUTED] = !(it[ALERTS_MUTED] ?: false) }.let {}
     suspend fun dismissAlerts() = store.edit { it[ALERTS_DISMISSED] = true }.let {}
     suspend fun setReminder(v: Boolean) = store.edit { it[REMINDER] = v }.let {}
     suspend fun setReminderMinutes(v: Int) = store.edit { it[REMINDER_MINUTES] = v }.let {}
@@ -150,6 +155,7 @@ class SettingsStore(context: Context) {
 
     private companion object {
         val ALERTS = booleanPreferencesKey("alertes")
+        val ALERTS_MUTED = booleanPreferencesKey("muet")
         val ALERTS_DISMISSED = booleanPreferencesKey("invitation_ecartee")
         val REMINDER = booleanPreferencesKey("rappel")
         val REMINDER_MINUTES = intPreferencesKey("rappel_minutes")

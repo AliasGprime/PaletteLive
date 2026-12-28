@@ -28,6 +28,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 /** Objets partagés, créés une seule fois. Remplace un cadre d'injection de dépendances. */
 class AppContainer(context: Context) {
@@ -41,7 +42,7 @@ class AppContainer(context: Context) {
     val updates = UpdateChecker(fetcher)
     val installer = UpdateInstaller(context, http, scope)
     val labels = Labels(context.resources)
-    val notifier = Notifier(context)
+    val notifier = Notifier(context) { runBlocking { settings.current().alertsMuted } }
     private val texts = AlertTexts(context.resources, labels)
     val processor = AlertProcessor(dao, texts, notifier)
     val widget = WidgetUpdater(context, repository, settings, labels, WidgetLogos(context), processor::isFinished)

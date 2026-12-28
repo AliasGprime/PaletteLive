@@ -29,7 +29,7 @@ Les nouvelles versions s'installent par-dessus l'ancienne, sans perdre vos régl
 - **Équipe** : formation, meneurs, statistiques triables, fiches de joueurs, blessés, transactions et espoirs.
 - **Autres équipes** : calendrier, formation et statistiques des 32 équipes, et tous les matchs du jour.
 - **Nouvelles** de plusieurs médias, ouvertes sur leur site.
-- **Alertes**, chacune au choix : rappel avant le match, début, but des Canadiens, but de l'adversaire (marqueur, passeurs, score) et résultat final. Un but refusé corrige l'alerte déjà affichée. Chaque alerte a son propre son, au choix.
+- **Alertes**, chacune au choix : rappel avant le match, début, but des Canadiens, but de l'adversaire (marqueur, passeurs, score) et résultat final. Un but refusé corrige l'alerte déjà affichée. Chaque alerte a son propre son, au choix. Un mode muet coupe les sons sans perdre les alertes, depuis les réglages ou le widget.
 - **Délai anti-divulgâcheur** de 0 à 120 secondes, pour que les alertes ne devancent pas la télé.
 - **Widget** petit ou moyen : visible les jours de match, de midi à la fin du match, avec l'heure et les équipes, puis le score en direct. Invisible le reste du temps.
 - **Simulateur** qui rejoue le dernier match en accéléré pour tout essayer.

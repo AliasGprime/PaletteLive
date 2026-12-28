@@ -10,16 +10,20 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
+import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
@@ -70,12 +74,49 @@ private fun Content(model: WidgetModel) {
         Box(GlanceModifier.fillMaxSize()) {}
         return
     }
+    Box(
+        GlanceModifier.fillMaxSize().appWidgetBackground().background(Night).cornerRadius(24.dp),
+        contentAlignment = Alignment.TopEnd,
+    ) {
+        Match(model)
+        model.muted?.let { MuteButton(it) }
+    }
+}
+
+/** Haut-parleur : coupe ou rétablit le son des alertes. L'icône change de forme, pas seulement de couleur. */
+@Composable
+private fun MuteButton(muted: Boolean) {
+    val context = LocalContext.current
+    Box(
+        GlanceModifier.size(48.dp).clickable(actionRunCallback<ToggleMute>())
+            .semantics { contentDescription = context.getString(if (muted) R.string.widget_unmute else R.string.widget_mute) }
+            .padding(top = 8.dp, end = 8.dp),
+        contentAlignment = Alignment.TopEnd,
+    ) {
+        Image(
+            ImageProvider(if (muted) R.drawable.ic_sound_off else R.drawable.ic_sound_on),
+            contentDescription = null,
+            GlanceModifier.size(22.dp),
+            colorFilter = ColorFilter.tint(if (muted) Red else White),
+        )
+    }
+}
+
+class ToggleMute : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        context.container.settings.toggleAlertsMuted()
+        context.container.widget.refresh()
+    }
+}
+
+@Composable
+private fun Match(model: WidgetModel) {
     val context = LocalContext.current
     val wide = LocalSize.current.width >= MEDIUM.width
     val tall = LocalSize.current.height >= SMALL_TALL.height
     val updated = model.updatedAt?.let { context.getString(R.string.widget_updated, context.container.labels.time(it)) }
     Column(
-        GlanceModifier.fillMaxSize().appWidgetBackground().background(Night).cornerRadius(24.dp)
+        GlanceModifier.fillMaxSize()
             .clickable(actionStartActivity(Notifier.gameIntent(context, model.gameId)))
             .semantics { contentDescription = listOfNotNull(model.description.ifBlank { null }, updated).joinToString(". ") }
             .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -95,6 +136,8 @@ private fun Content(model: WidgetModel) {
                     else -> R.string.hero_next
                 },
             ),
+            // Format étroit et bas : le titre laisse la place au haut-parleur.
+            modifier = if (wide || tall || model.muted == null) GlanceModifier else GlanceModifier.fillMaxWidth().padding(end = 18.dp),
             style = text(if (tall) 14f else 12f, if (live) Red else Muted),
             maxLines = 1,
         )

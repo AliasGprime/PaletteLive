@@ -29,6 +29,8 @@ enum class AlertChannel(val id: String, @param:StringRes val label: Int, @param:
     MY_GOAL("but_canadiens", R.string.channel_my_goal, R.string.channel_my_goal_detail, NotificationManagerCompat.IMPORTANCE_HIGH, AlertSound.SIREN),
     OPPONENT_GOAL("but_adversaire", R.string.channel_opponent_goal, R.string.channel_opponent_goal_detail, NotificationManagerCompat.IMPORTANCE_HIGH, AlertSound.FALLING),
     FINAL("resultat", R.string.channel_final, R.string.channel_final_detail, NotificationManagerCompat.IMPORTANCE_HIGH, AlertSound.ORGAN),
+    /** Remplace les précédents en mode muet : l'alerte s'affiche et vibre, sans son. */
+    MUTED("muet", R.string.channel_muted, R.string.channel_muted_detail, NotificationManagerCompat.IMPORTANCE_HIGH),
     TRACKING("suivi", R.string.channel_tracking, R.string.channel_tracking_detail, NotificationManagerCompat.IMPORTANCE_LOW),
 }
 
@@ -37,7 +39,7 @@ interface AlertSink {
     fun post(content: AlertContent)
 }
 
-class Notifier(private val context: Context) : AlertSink {
+class Notifier(private val context: Context, private val isMuted: () -> Boolean = { false }) : AlertSink {
     private val manager = NotificationManagerCompat.from(context)
     private val system = context.getSystemService<NotificationManager>()!!
     private val res get() = context.resources
@@ -64,13 +66,13 @@ class Notifier(private val context: Context) : AlertSink {
     private fun create(type: AlertChannel, sound: Uri?, previous: NotificationChannel?) {
         val last = previous?.id?.substringAfter('.', "0")?.toLongOrNull() ?: 0
         val id = if (type.sound == null) type.id else "${type.id}.${maxOf(System.currentTimeMillis(), last + 1)}"
-        val audible = type.sound != null
+        val isAlert = type != AlertChannel.TRACKING
         system.createNotificationChannel(
             NotificationChannel(id, context.getString(type.label), previous?.importance ?: type.importance).apply {
                 description = context.getString(type.detail)
-                setShowBadge(previous?.canShowBadge() ?: audible)
-                enableVibration(previous?.shouldVibrate() ?: audible)
-                if (audible) setSound(sound, ALERT_AUDIO)
+                setShowBadge(previous?.canShowBadge() ?: isAlert)
+                enableVibration(previous?.shouldVibrate() ?: isAlert)
+                if (isAlert) setSound(sound, ALERT_AUDIO)
             },
         )
     }
@@ -101,11 +103,18 @@ class Notifier(private val context: Context) : AlertSink {
     private fun isShown(tag: String) =
         context.getSystemService<NotificationManager>()?.activeNotifications.orEmpty().any { it.tag == tag }
 
+    /** Un type d'alerte déjà sans son, discret ou bloqué dans Android garde son propre canal, même en mode muet. */
+    private fun channelFor(type: AlertChannel): String {
+        val own = channel(type) ?: return type.id
+        val audible = own.sound != null && own.importance >= NotificationManagerCompat.IMPORTANCE_DEFAULT
+        return if (audible && isMuted()) AlertChannel.MUTED.id else own.id
+    }
+
     @SuppressLint("MissingPermission") // Vérifiée par allowed().
     override fun post(content: AlertContent) {
         if (!allowed()) return
         if (content.sound == AlertContent.Sound.SILENT_UPDATE && !isShown(content.tag)) return
-        val builder = NotificationCompat.Builder(context, channel(content.channel)?.id ?: content.channel.id)
+        val builder = NotificationCompat.Builder(context, channelFor(content.channel))
             .setSmallIcon(R.drawable.ic_stat_puck)
             .setColor(ContextCompat.getColor(context, R.color.alert_accent))
             .setContentTitle(content.title)

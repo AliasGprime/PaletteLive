@@ -83,6 +83,33 @@ class NotifierTest {
     }
 
     @Test
+    fun mutedAlertsStillArriveWithoutSoundAndSoundsComeBack() {
+        shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        var muted = true
+        val notifier = Notifier(app) { muted }
+        fun postedChannel(): NotificationChannel {
+            manager.cancelAll()
+            notifier.post(content("But"))
+            return manager.getNotificationChannel(manager.activeNotifications.single().notification.channelId)
+        }
+        val silent = postedChannel()
+        assertNull(silent.sound)
+        assertEquals(NotificationManager.IMPORTANCE_HIGH, silent.importance)
+        assertTrue(silent.shouldVibrate())
+        muted = false
+        assertEquals(AlertSound.SIREN.uri(app), postedChannel().sound)
+    }
+
+    @Test
+    fun muteNeverBypassesAlertBlockedInAndroid() {
+        shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        manager.notificationChannels.filter { it.id.startsWith("but_canadiens") }.forEach { manager.deleteNotificationChannel(it.id) }
+        manager.createNotificationChannel(NotificationChannel("but_canadiens.1", "a", NotificationManager.IMPORTANCE_NONE))
+        Notifier(app) { true }.post(content("But"))
+        assertTrue(manager.activeNotifications.none { it.notification.channelId == AlertChannel.MUTED.id })
+    }
+
+    @Test
     fun ongoingNotificationHidesScoreWhenAsked() {
         val game = SimulationRun(Fixtures.feed(Fixtures.OT_GAME), 60, false, 0).feed(60_000).game
         val labels = Labels(app.resources)
