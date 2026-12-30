@@ -162,7 +162,7 @@ private fun Hero(games: List<Game>, now: Long) {
             RinkCard(onClick = { navigator.game(game.id) }) {
                 title(stringResource(R.string.hero_live), game)
                 Spacer(Modifier.height(8.dp))
-                Scoreboard(game, settings.hides(game)) { scope.launch { container.settings.reveal(game.id) } }
+                Scoreboard(game, settings.hides(game), fetchedAt = feed.fetchedAt.takeIf { feed.data != null }) { scope.launch { container.settings.reveal(game.id) } }
                 labels.broadcasts(hero.game)?.let {
                     Text(it, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium, color = rink.onNightMuted)
                 }

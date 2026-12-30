@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,8 +24,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.aliasgprime.palettelive.R
+import io.github.aliasgprime.palettelive.logic.ClockTicker
 import io.github.aliasgprime.palettelive.model.*
 import io.github.aliasgprime.palettelive.ui.LocalLabels
+import io.github.aliasgprime.palettelive.ui.rememberNow
 import io.github.aliasgprime.palettelive.ui.theme.LocalRink
 
 /** Fond de la carte principale : une patinoire vue d'en haut, à peine visible. */
@@ -67,7 +70,7 @@ private fun CompositionLocalProviderNight(content: @Composable () -> Unit) =
 
 /** Tableau indicateur : visiteur à gauche, équipe locale à droite. */
 @Composable
-fun Scoreboard(game: Game, hidden: Boolean, modifier: Modifier = Modifier, onReveal: () -> Unit = {}) {
+fun Scoreboard(game: Game, hidden: Boolean, modifier: Modifier = Modifier, fetchedAt: Long? = null, onReveal: () -> Unit = {}) {
     val labels = LocalLabels.current
     val rink = LocalRink.current
     val played = game.phase.isLive || game.phase == GamePhase.FINAL || game.phase == GamePhase.SUSPENDED
@@ -110,17 +113,34 @@ fun Scoreboard(game: Game, hidden: Boolean, modifier: Modifier = Modifier, onRev
                 Text(state, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
             }
             if (!masked) {
-                val clock = labels.clock(game)
-                if (clock != null) Text(clock, style = MaterialTheme.typography.headlineSmall, color = rink.onNight)
-                game.powerPlay?.let {
-                    Text(labels.powerPlay(it), style = MaterialTheme.typography.titleSmall, color = rink.onNightRed, textAlign = TextAlign.Center)
-                }
+                if (fetchedAt != null && game.phase.isLive) TickingClock(game, fetchedAt) else GameClock(game)
             }
         }
         if (masked) {
             Spacer(Modifier.height(8.dp))
             NightButton(stringResource(R.string.show_score), onReveal)
         }
+    }
+}
+
+/** Seule cette partie est redessinée chaque seconde. TalkBack, lui, n'annonce que les vrais relevés. */
+@Composable
+private fun TickingClock(game: Game, fetchedAt: Long) {
+    val ticker = remember(game.id) { ClockTicker() }
+    val now = rememberNow(250)
+    GameClock(ticker.at(game, now - fetchedAt))
+}
+
+@Composable
+private fun GameClock(game: Game) {
+    val labels = LocalLabels.current
+    val rink = LocalRink.current
+    labels.clock(game)?.let {
+        // Chiffres de même largeur : le texte ne bouge pas quand le temps défile.
+        Text(it, style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"), color = rink.onNight)
+    }
+    game.powerPlay?.let {
+        Text(labels.powerPlay(it), style = MaterialTheme.typography.titleSmall, color = rink.onNightRed, textAlign = TextAlign.Center)
     }
 }
 

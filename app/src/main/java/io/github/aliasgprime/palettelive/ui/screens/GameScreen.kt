@@ -90,7 +90,7 @@ fun GameScreen(gameId: Long) {
                         away = data.game.away.copy(record = records?.away?.record.takeIf { !started }),
                         series = records?.series,
                     )
-                    Scoreboard(shown, hidden) { scope.launch { container.settings.reveal(gameId) } }
+                    Scoreboard(shown, hidden, fetchedAt = feed.fetchedAt) { scope.launch { container.settings.reveal(gameId) } }
                     if (!hidden) {
                         labels.series(shown)?.let {
                             Text(it, style = MaterialTheme.typography.titleSmall, color = LocalRink.current.onNightMuted)

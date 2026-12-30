@@ -24,6 +24,10 @@
   contient tout ce qu'il faut pour les alertes.
 - **Reconnaître un but** : par son numéro d'événement, puis par équipe, période et heure à 15 secondes près, car
   l'API renumérote et corrige. Un but sans marqueur dont le pointage n'a pas bougé est une ébauche : on attend.
+- **Chronomètre qui défile** : accepté par la personne propriétaire. À l'accueil et en tête du match, le temps descend
+  chaque seconde entre deux relevés, puis se replace. Estimation d'affichage seulement : il s'arrête après 45 secondes
+  sans nouvelles et n'annonce jamais lui-même la fin d'une période. Un écart de quatre secondes ou moins est absorbé
+  sans faire remonter le temps. Le widget et la notification gardent le temps officiel du dernier relevé.
 - **Copies plus anciennes** : pendant un match, un serveur de la LNH renvoie parfois un relevé périmé. Le 29 décembre 2026,
   un but a ainsi été annoncé, « refusé », puis rétabli : trois sonneries. `FeedOrder` garde le dernier relevé si le
   nouveau n'apporte rien et recule, pendant 45 secondes au plus. Le moteur d'alertes exige en plus deux relevés de suite
