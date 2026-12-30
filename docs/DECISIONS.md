@@ -24,6 +24,10 @@
   contient tout ce qu'il faut pour les alertes.
 - **Reconnaître un but** : par son numéro d'événement, puis par équipe, période et heure à 15 secondes près, car
   l'API renumérote et corrige. Un but sans marqueur dont le pointage n'a pas bougé est une ébauche : on attend.
+- **Copies plus anciennes** : pendant un match, un serveur de la LNH renvoie parfois un relevé périmé. Le 29 décembre 2026,
+  un but a ainsi été annoncé, « refusé », puis rétabli : trois sonneries. `FeedOrder` garde le dernier relevé si le
+  nouveau n'apporte rien et recule, pendant 45 secondes au plus. Le moteur d'alertes exige en plus deux relevés de suite
+  pour annuler un but. Un vrai but refusé est donc annoncé environ 20 à 60 secondes plus tard.
 - **But annoncé d'après le score** : la LNH change parfois le score un relevé avant de publier le but. L'alerte part dès le
   changement de score, sans marqueur; le détail remplace ensuite la même notification sans sonner. Si le score revient en
   arrière, il faut deux relevés avant d'annoncer un but refusé. Jamais pendant les tirs de barrage.

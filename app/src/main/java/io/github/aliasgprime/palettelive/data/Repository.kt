@@ -8,6 +8,7 @@ import io.github.aliasgprime.palettelive.data.other.NewsFeeds
 import io.github.aliasgprime.palettelive.data.other.TransactionSource
 import io.github.aliasgprime.palettelive.data.store.AppDao
 import io.github.aliasgprime.palettelive.live.SimulationRun
+import io.github.aliasgprime.palettelive.logic.FeedOrder
 import io.github.aliasgprime.palettelive.model.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.days
@@ -35,6 +36,7 @@ class Repository(
      */
     private val nhlPacer = Pacer(LIVE_INTERVAL, clock)
 
+    private val feedOrders = ConcurrentHashMap<Long, FeedOrder>()
     private val resources = ConcurrentHashMap<String, Resource<*>>()
 
     @Suppress("UNCHECKED_CAST")
@@ -130,9 +132,12 @@ class Repository(
         realFeed(gameId)
     }
 
-    private fun realFeed(gameId: Long) =
+    private fun realFeed(gameId: Long): Resource<GameFeed> =
         // « feed4 » : les fils enregistrés avant la version 1.9 n'ont pas la formation des équipes.
-        resource("feed4/$gameId", Source.NHL, GameFeed.serializer(), { feedTtl(it.game) }, paced = false) { nhl.feed(gameId) }
+        resource("feed4/$gameId", Source.NHL, GameFeed.serializer(), { feedTtl(it.game) }, paced = false) {
+            val next = nhl.feed(gameId)
+            feedOrders.getOrPut(gameId) { FeedOrder() }.choose(realFeed(gameId).state.value.data, next, clock())
+        }
 
     /** Présences d'un match terminé. */
     fun shifts(gameId: Long) =

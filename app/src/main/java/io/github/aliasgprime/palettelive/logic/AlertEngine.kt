@@ -116,8 +116,8 @@ object AlertEngine {
             }
         }
 
-        // Le score officiel confirme tout de suite une annulation. Sinon, on attend un second relevé,
-        // au cas où une réponse serait incomplète.
+        // Un seul relevé ne suffit jamais à annuler un but : la LNH renvoie parfois une copie plus ancienne ou incomplète.
+        // Il en faut deux si le score officiel a baissé, trois sinon.
         for (i in result.indices) {
             val entry = result[i]
             if (i in matched || entry.cancelled) continue
@@ -133,7 +133,7 @@ object AlertEngine {
             val missing = entry.missing + 1
             val listed = feed.goals.count { it.team == entry.goal.team }
             val confirmed = official != null && game.period?.type != PeriodType.SO && official <= listed
-            if (confirmed || missing >= 2) {
+            if (missing >= (if (confirmed) 2 else 3) || (confirmed && game.phase == GamePhase.FINAL)) {
                 result[i] = entry.copy(cancelled = true, missing = missing)
                 actions += AlertAction.GoalCancelled(entry.key, entry.goal, game, reason(entry.goal, feed))
             } else {

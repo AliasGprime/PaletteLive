@@ -109,7 +109,7 @@ class AlertEngineTest {
     }
 
     @Test
-    fun officialScoreDropCancelsAtOnceAndGoalCanReturn() {
+    fun officialScoreDropCancelsAtSecondReadingAndGoalCanReturn() {
         val live = Fixtures.feed(Fixtures.LIVE_GAME)
         val without = live.copy(
             goals = live.goals.dropLast(1),
@@ -117,6 +117,8 @@ class AlertEngineTest {
         )
         val s = Session(TrackState(live.game.id))
         s.feed(live)
+        s.feed(without)
+        assertTrue(s.cancelled.isEmpty())
         s.feed(without)
         assertEquals("TOR", s.cancelled.single().goal.team)
         s.feed(without)
@@ -246,6 +248,40 @@ class AlertEngineTest {
         val feed = ahead(live)
         s.feed(feed.copy(game = feed.game.copy(period = feed.game.period!!.copy(type = PeriodType.SO))))
         assertEquals(2, s.scored.size)
+    }
+
+    /** Vécu le 29 décembre 2026 (CBJ à MTL) : le but a sonné trois fois à cause d'une ancienne copie du match. */
+    @Test
+    fun oldCopyNeverRingsAgain() {
+        val live = Fixtures.feed(Fixtures.LIVE_GAME)
+        val scored = ahead(live).copy(goals = live.goals + secondGoal(live).copy(assists = emptyList()))
+        val detailed = ahead(live).copy(goals = live.goals + secondGoal(live))
+        val s = Session(TrackState(live.game.id), restartEachStep = true)
+        for (feed in listOf(live, scored, detailed, live, detailed, scored, live, detailed)) s.feed(feed)
+        assertEquals(3, s.scored.size)
+        assertTrue(s.cancelled.isEmpty())
+        assertTrue(s.actions.none { it is AlertAction.GoalReinstated })
+    }
+
+    @Test
+    fun oldCopiesAreRecognized() {
+        val live = Fixtures.feed(Fixtures.LIVE_GAME)
+        val old = live.copy(events = live.events.dropLast(5), goals = live.goals.dropLast(1))
+        val order = FeedOrder()
+        assertSame(live, order.choose(null, live, 0))
+        assertSame("une ancienne copie est ignorée", live, order.choose(live, old, 20_000))
+        assertSame(live, order.choose(live, live, 40_000))
+        assertSame(live, order.choose(live, old, 60_000))
+        assertSame(live, order.choose(live, old, 80_000))
+        assertSame("si elle persiste, c'est une correction", old, order.choose(live, old, 106_000))
+        // Un but retiré après révision, avec un nouvel événement : c'est bien plus récent.
+        val reviewed = live.copy(goals = live.goals.dropLast(1), events = live.events.dropLast(1) + live.events.last().copy(eventId = 9_999))
+        assertSame(reviewed, order.choose(live, reviewed, 120_000))
+        // Le score qui change sans nouvel événement est accepté aussi.
+        val score = ahead(live)
+        assertSame(score, order.choose(live, score, 140_000))
+        val over = old.copy(game = old.game.copy(phase = GamePhase.FINAL))
+        assertSame(over, order.choose(live, over, 160_000))
     }
 
     @Test
