@@ -9,6 +9,7 @@ import io.github.aliasgprime.palettelive.data.other.TransactionSource
 import io.github.aliasgprime.palettelive.data.store.AppDao
 import io.github.aliasgprime.palettelive.live.SimulationRun
 import io.github.aliasgprime.palettelive.logic.FeedOrder
+import io.github.aliasgprime.palettelive.logic.datedClock
 import io.github.aliasgprime.palettelive.model.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.days
@@ -136,7 +137,8 @@ class Repository(
         // « feed4 » : les fils enregistrés avant la version 1.9 n'ont pas la formation des équipes.
         resource("feed4/$gameId", Source.NHL, GameFeed.serializer(), { feedTtl(it.game) }, paced = false) {
             val next = nhl.feed(gameId)
-            feedOrders.getOrPut(gameId) { FeedOrder() }.choose(realFeed(gameId).state.value.data, next, clock())
+            val current = realFeed(gameId).state.value.data
+            datedClock(current, feedOrders.getOrPut(gameId) { FeedOrder() }.choose(current, next, clock()), clock())
         }
 
     /** Présences d'un match terminé. */

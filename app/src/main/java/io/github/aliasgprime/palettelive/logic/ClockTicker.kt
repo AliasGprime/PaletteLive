@@ -45,7 +45,8 @@ class ClockTicker {
         /** Sans nouvelles de la LNH plus longtemps que ça, le chronomètre s'arrête au lieu de deviner. */
         const val LIVE_LIMIT = 45L
         const val BREAK_LIMIT = 90L
-        const val SMALL_GAP = 4
+        /** Un relevé est toujours un peu en retard : jusqu'à cet écart, en secondes, le temps déjà affiché est le plus juste. */
+        const val SMALL_GAP = 8
     }
 }
 

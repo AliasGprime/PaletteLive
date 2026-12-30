@@ -128,7 +128,7 @@ fun Scoreboard(game: Game, hidden: Boolean, modifier: Modifier = Modifier, fetch
 private fun TickingClock(game: Game, fetchedAt: Long) {
     val ticker = remember(game.id) { ClockTicker() }
     val now = rememberNow(250)
-    GameClock(ticker.at(game, now - fetchedAt))
+    GameClock(ticker.at(game, now - (game.clock?.since ?: fetchedAt)))
 }
 
 @Composable

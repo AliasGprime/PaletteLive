@@ -26,8 +26,10 @@
   l'API renumérote et corrige. Un but sans marqueur dont le pointage n'a pas bougé est une ébauche : on attend.
 - **Chronomètre qui défile** : accepté par la personne propriétaire. À l'accueil et en tête du match, le temps descend
   chaque seconde entre deux relevés, puis se replace. Estimation d'affichage seulement : il s'arrête après 45 secondes
-  sans nouvelles et n'annonce jamais lui-même la fin d'une période. Un écart de quatre secondes ou moins est absorbé
+  sans nouvelles et n'annonce jamais lui-même la fin d'une période. Un écart de huit secondes ou moins est absorbé
   sans faire remonter le temps. La notification garde le temps officiel du dernier relevé.
+- **Relevé reçu deux fois** : la LNH renvoie parfois le même temps, ou une copie plus ancienne. Le chronomètre compte
+  depuis la première réception de ce temps (`Clock.since`), sinon il remontait de plusieurs secondes.
 - **Chronomètre du widget** : une vue `Chronometer`, qu'Android fait descendre lui-même sans réveiller l'application. Il ne
   défile que pendant le suivi d'un match, qui l'arrête trois secondes avant zéro ou sans nouvelles de la LNH.
 - **Copies plus anciennes** : pendant un match, un serveur de la LNH renvoie parfois un relevé périmé. Le 29 décembre 2026,

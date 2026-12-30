@@ -1,6 +1,8 @@
 package io.github.aliasgprime.palettelive
 
 import io.github.aliasgprime.palettelive.logic.ClockTicker
+import io.github.aliasgprime.palettelive.logic.FeedOrder
+import io.github.aliasgprime.palettelive.logic.datedClock
 import io.github.aliasgprime.palettelive.logic.runningClock
 import io.github.aliasgprime.palettelive.model.*
 import org.junit.Assert.*
@@ -88,6 +90,36 @@ class ClockTickerTest {
         assertNull(runningClock(live(0), at, at, null).deadline)
         assertNull(runningClock(live(300).copy(period = base.period!!.copy(type = PeriodType.SO)), at, at, null).deadline)
         assertNull(runningClock(live(100, phase = GamePhase.FINAL), at, at, null).deadline)
+    }
+
+    @Test
+    fun sameReadingReceivedTwiceDoesNotRestartTheClock() {
+        val feed = Fixtures.feed(Fixtures.LIVE_GAME)
+        val first = datedClock(null, feed.copy(game = live(45)), 1_000_000)
+        assertEquals(1_000_000L, first.game.clock!!.since)
+        // Vu en vrai : 00:45 reçu de nouveau 20 s plus tard faisait remonter le widget de 00:25 à 00:44.
+        val again = datedClock(first, feed.copy(game = live(45)), 1_020_000)
+        assertEquals(1_000_000L, again.game.clock!!.since)
+        val end = runningClock(first.game, 1_000_000, 1_000_000, null).deadline
+        assertEquals(end, runningClock(again.game, again.game.clock!!.since!!, 1_020_000, end).deadline)
+        // Un nouveau temps, un arrêt ou une autre période repart de maintenant.
+        assertEquals(1_020_000L, datedClock(first, feed.copy(game = live(44)), 1_020_000).game.clock!!.since)
+        assertEquals(1_020_000L, datedClock(first, feed.copy(game = live(45, running = false)), 1_020_000).game.clock!!.since)
+        val next = live(45).copy(period = base.period!!.copy(number = 3))
+        assertEquals(1_020_000L, datedClock(first, feed.copy(game = next), 1_020_000).game.clock!!.since)
+    }
+
+    @Test
+    fun olderCopyDuringIntermissionIsIgnored() {
+        val feed = Fixtures.feed(Fixtures.LIVE_GAME)
+        fun pause(left: Int) = feed.copy(game = live(left, running = false, phase = GamePhase.INTERMISSION))
+        val order = FeedOrder()
+        // Vu en vrai : 09:15, puis une copie d'une minute plus tôt.
+        assertEquals(555, order.choose(pause(555), pause(615), 0).game.clock!!.seconds)
+        assertEquals(535, order.choose(pause(555), pause(535), 10_000).game.clock!!.seconds)
+        // Si l'écart persiste, c'est une vraie correction.
+        assertEquals(535, order.choose(pause(535), pause(600), 20_000).game.clock!!.seconds)
+        assertEquals(600, order.choose(pause(535), pause(600), 66_000).game.clock!!.seconds)
     }
 
     @Test

@@ -32,7 +32,10 @@ data class Period(val number: Int, val type: PeriodType, val regulation: Int = 3
 }
 
 @Serializable
-data class Clock(val remaining: String, val seconds: Int, val running: Boolean)
+data class Clock(val remaining: String, val seconds: Int, val running: Boolean,
+    /** Moment où ce temps a été reçu pour la première fois : la LNH renvoie parfois deux fois le même relevé. */
+    val since: Long? = null,
+)
 
 @Serializable
 data class Team(

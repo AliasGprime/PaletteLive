@@ -112,7 +112,7 @@ class MatchTrackingService : LifecycleService() {
             // Chaque relevé attend le délai anti-divulgâcheur, puis ils sortent dans l'ordre.
             while (waiting.isNotEmpty() && waiting.first().first + hold <= now) {
                 val (at, feed) = waiting.removeFirst()
-                publish(feed, at + hold)
+                publish(feed, at + hold, (feed.game.clock?.since ?: at) + hold)
                 if (feed.game.phase.endsTracking) {
                     finish(feed, run.takeIf { simulated })
                     return
@@ -135,13 +135,13 @@ class MatchTrackingService : LifecycleService() {
         if (System.currentTimeMillis() < game.startMillis + 3 * 60_000) container.processor.arm(gameId)
     }
 
-    private suspend fun publish(feed: GameFeed, at: Long) {
+    private suspend fun publish(feed: GameFeed, at: Long, clockAt: Long) {
         val container = container
         try {
             val settings = container.settings.current()
             container.processor.process(feed, settings)
             container.notifier.updateOngoing(container.notifier.ongoing(feed.game, settings, container.labels))
-            container.widget.publish(feed.game, at)
+            container.widget.publish(feed.game, at, clockAt)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

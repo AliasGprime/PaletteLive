@@ -65,7 +65,10 @@ class WidgetUpdater(
 
     /** Dernier relevé sorti du délai anti-divulgâcheur. Le widget ne doit jamais devancer les alertes. */
     @Volatile
-    private var live: Pair<Game, Long>? = null
+    private var live: Reading? = null
+
+    /** `clockAt` : moment où le temps affiché était exact. */
+    private data class Reading(val game: Game, val at: Long, val clockAt: Long)
 
     val isFollowing: Boolean get() = live != null
 
@@ -83,16 +86,16 @@ class WidgetUpdater(
     }
 
     /** Relevé en direct, ou `null` quand le suivi s'arrête. */
-    suspend fun publish(game: Game?, at: Long = clock()) {
-        live = game?.let { it to at }
+    suspend fun publish(game: Game?, at: Long = clock(), clockAt: Long = at) {
+        live = game?.let { Reading(it, at, clockAt) }
         refresh()
     }
 
     /** Appelé régulièrement par le suivi : arrête le chronomètre avant zéro, ou si la LNH ne répond plus. */
     suspend fun checkClock() {
         val deadline = _model.value.deadline ?: return
-        val (game, at) = live ?: return
-        if (runningClock(game, at, clock(), deadline).deadline == null) show()
+        val (game, _, clockAt) = live ?: return
+        if (runningClock(game, clockAt, clock(), deadline).deadline == null) show()
     }
 
     suspend fun refresh() {
@@ -127,11 +130,11 @@ class WidgetUpdater(
         val now = clock()
         val tracked = live
         if (tracked != null) {
-            val (game, at) = tracked
+            val (game, at, clockAt) = tracked
             if (!game.phase.isLive && !game.phase.isAhead) return HIDDEN
             val hidden = hidesScore(game, current)
             // Le temps ne défile que pendant le suivi, qui peut l'arrêter.
-            val run = runningClock(game, at, now, _model.value.deadline)
+            val run = runningClock(game, clockAt, now, _model.value.deadline)
             val model = of(run.game, at, hidden)
             if (run.deadline == null || hidden) return model
             val clock = game.clock ?: return model
