@@ -69,6 +69,9 @@
   de « ~ » et arrondi à cinq secondes. Rien n'est affiché pour un joueur déjà présent au premier relevé.
 - **Carte du but** : une minute après l'apparition du but dans le fil (au moins huit secondes en simulation rapide). La
   LNH change le score avant de publier le but : la carte peut suivre le score d'environ une minute.
+- **Actions du widget** : R8 retirait le constructeur de `ToggleMute`, que Glance appelle par son nom; le haut-parleur n'a
+  donc jamais fonctionné dans les versions publiées avant la 1.11.1. Une règle le garde. Le widget se vérifie avec une
+  compilation `release`, pas seulement `debug`.
 - **Paris** : graphique de Polymarket demandé par la personne propriétaire, en lecture seule, sans lien ni moyen de parier.
   Relu aux 30 secondes en direct, seulement quand la section est à l'écran. Il respecte le délai anti-divulgâcheur, car les
   paris réagissent souvent avant le reste. Rien pour une simulation : le vrai marché en révélerait la fin.

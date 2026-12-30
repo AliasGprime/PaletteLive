@@ -90,13 +90,13 @@ private fun MuteButton(muted: Boolean) {
     Box(
         GlanceModifier.size(48.dp).clickable(actionRunCallback<ToggleMute>())
             .semantics { contentDescription = context.getString(if (muted) R.string.widget_unmute else R.string.widget_mute) }
-            .padding(top = 8.dp, end = 8.dp),
+            .padding(top = 7.dp, end = 7.dp),
         contentAlignment = Alignment.TopEnd,
     ) {
         Image(
             ImageProvider(if (muted) R.drawable.ic_sound_off else R.drawable.ic_sound_on),
             contentDescription = null,
-            GlanceModifier.size(22.dp),
+            GlanceModifier.size(26.dp),
             colorFilter = ColorFilter.tint(if (muted) Red else White),
         )
     }
@@ -137,7 +137,7 @@ private fun Match(model: WidgetModel) {
                 },
             ),
             // Format étroit et bas : le titre laisse la place au haut-parleur.
-            modifier = if (wide || tall || model.muted == null) GlanceModifier else GlanceModifier.fillMaxWidth().padding(end = 18.dp),
+            modifier = if (wide || tall || model.muted == null) GlanceModifier else GlanceModifier.fillMaxWidth().padding(end = 22.dp),
             style = text(if (tall) 14f else 12f, if (live) Red else Muted),
             maxLines = 1,
         )

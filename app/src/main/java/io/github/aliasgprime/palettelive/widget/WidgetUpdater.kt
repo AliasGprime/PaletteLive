@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** Tout ce que le widget affiche, déjà mis en mots. */
 data class WidgetModel(
@@ -51,6 +53,9 @@ class WidgetUpdater(
     private val isFinished: suspend (Long) -> Boolean,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
+    /** Deux calculs croisés pourraient sinon remettre l'ancien état du haut-parleur ou du score. */
+    private val mutex = Mutex()
+
     private val _model = MutableStateFlow(WidgetModel())
     val model: StateFlow<WidgetModel> = _model
 
@@ -86,10 +91,13 @@ class WidgetUpdater(
     }
 
     private suspend fun show() {
-        val next = compute()
-        val previous = _model.value
-        _model.value = next
-        if (next != previous && isPlaced()) PaletteWidget().updateAll(context)
+        val changed = mutex.withLock {
+            val next = compute()
+            val previous = _model.value
+            _model.value = next
+            next != previous
+        }
+        if (changed && isPlaced()) PaletteWidget().updateAll(context)
     }
 
     private suspend fun compute(): WidgetModel {
