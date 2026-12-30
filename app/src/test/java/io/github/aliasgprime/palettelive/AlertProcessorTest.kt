@@ -63,6 +63,24 @@ class AlertProcessorTest {
     }
 
     @Test
+    fun earlyGoalIsCompletedInTheSameNotification() = runBlocking {
+        val live = Fixtures.feed(Fixtures.LIVE_GAME)
+        val sink = Sink()
+        val processor = AlertProcessor(db.dao(), texts, sink)
+        processor.arm(live.game.id)
+        val before = live.goals.filter { it.team != "MTL" }
+        processor.process(live.copy(goals = before), on)
+        processor.process(live, on)
+        val (early, full) = sink.posted.filter { it.channel == AlertChannel.MY_GOAL }
+        assertEquals(early.tag, full.tag)
+        assertTrue(early.title, early.title.startsWith("But des Canadiens! MTL 1"))
+        assertEquals(listOf(AlertContent.Sound.NORMAL, AlertContent.Sound.SILENT_UPDATE), listOf(early.sound, full.sound))
+        assertEquals("sans marqueur ni heure", 2, early.text.lines().size)
+        assertFalse(early.text, early.text.trim().endsWith(","))
+        assertEquals(3, full.text.lines().size)
+    }
+
+    @Test
     fun wording() {
         val sink = replay(on, refused = false)
         assertEquals("Le match commence", sink.posted.first().title)

@@ -177,6 +177,77 @@ class AlertEngineTest {
         assertEquals(1, s.corrected.size)
     }
 
+    /** Toronto passe de 1 à 2 dans le score avant que le but soit publié, comme observé le 26 décembre 2026. */
+    private fun ahead(live: GameFeed, score: Int = 2) = live.copy(game = live.game.copy(away = live.game.away.copy(score = score)))
+
+    private fun secondGoal(live: GameFeed) = live.goals.last { it.team == "TOR" }.copy(eventId = 677, time = "13:36", awayScore = 2)
+
+    @Test
+    fun scoreChangeIsAnnouncedBeforeTheGoalIsPublished() {
+        val live = Fixtures.feed(Fixtures.LIVE_GAME)
+        for (restart in listOf(false, true)) {
+            val s = Session(TrackState(live.game.id), restart)
+            s.feed(live)
+            repeat(4) { s.feed(ahead(live)) }
+            assertEquals("une seule annonce, même si le détail tarde", 3, s.scored.size)
+            val early = s.scored.last()
+            assertEquals(listOf("TOR", null, 2), listOf(early.goal.team, early.goal.scorer, early.goal.awayScore))
+            repeat(2) { s.feed(ahead(live).copy(goals = live.goals + secondGoal(live))) }
+            assertEquals("le détail ne sonne pas une seconde fois", 3, s.scored.size)
+            assertEquals(early.key, s.corrected.single().key)
+            assertNotNull(s.corrected.single().goal.scorer)
+            assertTrue(s.cancelled.isEmpty())
+        }
+    }
+
+    @Test
+    fun earlyGoalIsCancelledOnlyAfterTwoReadings() {
+        val live = Fixtures.feed(Fixtures.LIVE_GAME)
+        val s = Session(TrackState(live.game.id))
+        s.feed(live)
+        s.feed(ahead(live))
+        // Une copie plus ancienne du serveur ne doit rien annuler.
+        s.feed(live)
+        s.feed(ahead(live))
+        assertTrue(s.cancelled.isEmpty())
+        repeat(3) { s.feed(live) }
+        assertEquals(s.scored.last().key, s.cancelled.single().key)
+        assertEquals(3, s.scored.size)
+    }
+
+    @Test
+    fun severalEarlyGoalsEachGetTheirDetail() {
+        val live = Fixtures.feed(Fixtures.LIVE_GAME)
+        val s = Session(TrackState(live.game.id))
+        s.feed(live)
+        s.feed(ahead(live, 3))
+        assertEquals(4, s.scored.map { it.key }.toSet().size)
+        val second = secondGoal(live)
+        s.feed(ahead(live, 3).copy(goals = live.goals + second + second.copy(eventId = 690, time = "14:10", awayScore = 3)))
+        assertEquals(4, s.scored.size)
+        assertEquals(2, s.corrected.map { it.key }.toSet().size)
+        assertTrue(s.cancelled.isEmpty())
+    }
+
+    @Test
+    fun openingTheAppBetweenScoreAndDetailStaysSilent() {
+        val live = Fixtures.feed(Fixtures.LIVE_GAME)
+        val s = Session(null)
+        s.feed(ahead(live))
+        s.feed(ahead(live).copy(goals = live.goals + secondGoal(live)))
+        assertTrue(s.scored.isEmpty())
+    }
+
+    @Test
+    fun shootoutScoreIsNotAGoal() {
+        val live = Fixtures.feed(Fixtures.LIVE_GAME)
+        val s = Session(TrackState(live.game.id))
+        s.feed(live)
+        val feed = ahead(live)
+        s.feed(feed.copy(game = feed.game.copy(period = feed.game.period!!.copy(type = PeriodType.SO))))
+        assertEquals(2, s.scored.size)
+    }
+
     @Test
     fun twoQuickGoalsAreTwoAlerts() {
         val live = Fixtures.feed(Fixtures.LIVE_GAME)

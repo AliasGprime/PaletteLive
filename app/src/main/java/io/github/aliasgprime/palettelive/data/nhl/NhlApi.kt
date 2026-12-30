@@ -51,7 +51,12 @@ class NhlApi(private val fetcher: TextFetcher, private val base: String = BASE) 
         }
 
     override suspend fun feed(gameId: Long): GameFeed =
-        call("gamecenter/$gameId/play-by-play", GameDto.serializer(), PlayByPlayDto.serializer(), NhlMapper::feed)
+        call(feedPath(gameId), GameDto.serializer(), PlayByPlayDto.serializer(), NhlMapper::feed)
+
+    private fun feedPath(gameId: Long) = "gamecenter/$gameId/play-by-play"
+
+    /** Délai avant que la LNH renouvelle le dernier fil reçu. */
+    fun feedRenewal(gameId: Long): Long? = fetcher.remainingMillis("$base/${feedPath(gameId)}")
 
     /** Relevé officiel des présences, sur l'autre service de la LNH. Sert aux simulations. */
     suspend fun shifts(gameId: Long): List<Shift> {

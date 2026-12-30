@@ -66,7 +66,8 @@ fun simulatedGame(): Game? {
     return key(run) { repository.feed(run.gameId).collect() }.data?.game
 }
 
-private const val CHECK_INTERVAL = 5_000L
+/** Simple vérification de la fraîcheur en mémoire : le réseau n'est sollicité que si la donnée est périmée. */
+private const val CHECK_INTERVAL = 1_000L
 
 /** Heure courante, rafraîchie tant que l'écran est visible. */
 @Composable

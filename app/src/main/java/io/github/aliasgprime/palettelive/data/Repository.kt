@@ -29,7 +29,10 @@ class Repository(
     private val dao: AppDao,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
-    /** L'API de la LNH n'est jamais relue automatiquement plus d'une fois toutes les 20 secondes. */
+    /**
+     * Les relectures automatiques de la LNH sont espacées de 20 secondes. Le fil du match a sa propre cadence, sinon le
+     * score attendrait son tour derrière les statistiques.
+     */
     private val nhlPacer = Pacer(LIVE_INTERVAL, clock)
 
     private val resources = ConcurrentHashMap<String, Resource<*>>()
@@ -40,13 +43,14 @@ class Repository(
         source: Source,
         serializer: KSerializer<T>,
         ttl: (T) -> Long,
+        paced: Boolean = source == Source.NHL,
         fetch: suspend () -> T,
     ): Resource<T> = resources.getOrPut(key) { 
-        Resource(key, source, serializer, dao, clock, ttl, nhlPacer.takeIf { source == Source.NHL }, fetch = fetch)
+        Resource(key, source, serializer, dao, clock, ttl, nhlPacer.takeIf { paced }, fetch = fetch)
     } as Resource<T>
 
     private fun <T : Any> nhl(key: String, s: KSerializer<T>, ttl: Long, fetch: suspend () -> T) =
-        resource(key, Source.NHL, s, { ttl }, fetch)
+        resource(key, Source.NHL, s, { ttl }, fetch = fetch)
 
     fun schedule(team: String = MY_TEAM): Resource<List<Game>> =
         resource("schedule/$team", Source.NHL, ListSerializer(Game.serializer()), { games ->
@@ -73,14 +77,25 @@ class Repository(
         else -> 10.minutes.inWholeMilliseconds
     }
 
+    /**
+     * La LNH sert la même réponse pendant 19 secondes. On relit juste après son renouvellement : même nombre d'appels,
+     * mais des données bien plus récentes.
+     */
+    private fun liveTtl(gameId: Long): Long =
+        nhl.feedRenewal(gameId)?.let { (it + RENEWAL_MARGIN).coerceIn(SHORTEST_INTERVAL, LIVE_INTERVAL) } ?: LIVE_INTERVAL
+
     /** Le fil, lui, porte le score en direct : c'est lui qu'on relit le plus souvent. */
     private fun feedTtl(game: Game): Long = when (game.phase) {
-        GamePhase.LIVE -> LIVE_INTERVAL
-        GamePhase.INTERMISSION -> if ((game.clock?.seconds ?: 0) > 90) 60.seconds.inWholeMilliseconds else LIVE_INTERVAL
+        GamePhase.LIVE -> liveTtl(game.id)
+        GamePhase.INTERMISSION -> if ((game.clock?.seconds ?: 0) > 90) 60.seconds.inWholeMilliseconds else liveTtl(game.id)
         GamePhase.PREGAME -> 30.seconds.inWholeMilliseconds
         GamePhase.UPCOMING -> if (game.startMillis - clock() < 15 * 60_000) 60.seconds.inWholeMilliseconds else gameTtl(game.phase)
         else -> gameTtl(game.phase)
     }
+
+    /** Statistiques des joueurs et des équipes, relues seulement quand l'écran du match est ouvert. */
+    private fun statsTtl(phase: GamePhase?) =
+        if (phase == GamePhase.LIVE) 60.seconds.inWholeMilliseconds else gameTtl(phase)
 
     private val _simulation = MutableStateFlow<SimulationRun?>(null)
 
@@ -117,7 +132,7 @@ class Repository(
 
     private fun realFeed(gameId: Long) =
         // « feed4 » : les fils enregistrés avant la version 1.9 n'ont pas la formation des équipes.
-        resource("feed4/$gameId", Source.NHL, GameFeed.serializer(), { feedTtl(it.game) }) { nhl.feed(gameId) }
+        resource("feed4/$gameId", Source.NHL, GameFeed.serializer(), { feedTtl(it.game) }, paced = false) { nhl.feed(gameId) }
 
     /** Présences d'un match terminé. */
     fun shifts(gameId: Long) =
@@ -126,10 +141,10 @@ class Repository(
         }) { nhl.shifts(gameId) }
 
     fun box(gameId: Long) =
-        resource("box/$gameId", Source.NHL, GameBox.serializer(), { gameTtl(it.phase) }) { nhl.box(gameId) }
+        resource("box/$gameId", Source.NHL, GameBox.serializer(), { statsTtl(it.phase) }) { nhl.box(gameId) }
 
     fun rail(gameId: Long) =
-        resource("rail/$gameId", Source.NHL, GameRail.serializer(), { gameTtl(it.phase) }) { nhl.rail(gameId) }
+        resource("rail/$gameId", Source.NHL, GameRail.serializer(), { statsTtl(it.phase) }) { nhl.rail(gameId) }
 
     fun summary(gameId: Long) =
         resource("summary/$gameId", Source.NHL, GameSummary.serializer(), {
@@ -191,5 +206,7 @@ class Repository(
     private companion object {
         const val HOUR = 3_600_000L
         const val LIVE_INTERVAL = 20_000L
+        const val SHORTEST_INTERVAL = 10_000L
+        const val RENEWAL_MARGIN = 700L
     }
 }

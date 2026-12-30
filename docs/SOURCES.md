@@ -14,10 +14,10 @@ répond 404 avec du HTML. Les chemins `now` et `current` répondent par une redi
 | Chemin | Contenu | Relecture au plus tôt |
 |---|---|---|
 | `/club-schedule-season/{équipe}/now` | calendrier et résultats (89 matchs, dont 5 préparatoires) | 30 min, 3 min près d'un match |
-| `/gamecenter/{id}/play-by-play` | fil du match : score, temps, buts, punitions, tirs | 20 s en direct, 60 s à l'entracte |
+| `/gamecenter/{id}/play-by-play` | fil du match : score, temps, buts, punitions, tirs | au renouvellement de la LNH (environ 20 s) en direct, 60 s à l'entracte |
 | `/gamecenter/{id}/landing` | trois étoiles, sommaire | 2 min en direct |
-| `/gamecenter/{id}/boxscore` | statistiques des joueurs et gardiens | 2 min en direct |
-| `/gamecenter/{id}/right-rail` | statistiques d'équipe, duels de la saison, officiels | 2 min en direct |
+| `/gamecenter/{id}/boxscore` | statistiques des joueurs et gardiens | 1 min en direct |
+| `/gamecenter/{id}/right-rail` | statistiques d'équipe, duels de la saison, officiels | 1 min en direct |
 | `/standings/now` | classement complet | 30 min ou plus |
 | `/roster/{équipe}/current`, `/club-stats/{équipe}/now`, `/prospects/{équipe}` | formation, statistiques, espoirs | 30 min ou plus |
 | `/player/{id}/landing`, `/player/{id}/game-log/now` | fiche et matchs d'un joueur | 30 min ou plus |

@@ -14,12 +14,19 @@
 - **Une seule application, un module.** Injection à la main (`AppContainer`) : rien ne justifie une bibliothèque.
 - **Cache** : les modèles de l'application sont enregistrés en JSON dans Room, une ligne par ressource, avec la date
   de lecture. Des tables par statistique n'apporteraient rien : aucun écran n'interroge les données par champ.
-- **Cadence** : toutes les relectures automatiques de l'API de la LNH passent par un même régulateur (`Pacer`), qui en
-  laisse passer une aux 20 secondes. Seuls un premier affichage et un geste « tirer pour actualiser » y échappent.
+- **Cadence** (revue le 29 décembre 2026, à la demande de la personne propriétaire) : la LNH sert la même réponse pendant
+  19 secondes, donc relire plus souvent ne donne rien. Le fil du match est relu juste après ce renouvellement, d'après les
+  en-têtes `Cache-Control` et `Age`, jamais à moins de 10 secondes d'écart. Avant, il faisait la file avec les
+  statistiques et pouvait attendre plus d'une minute. Les autres relectures passent par un même régulateur (`Pacer`), une
+  aux 20 secondes, et seulement si leur écran est ouvert. Un premier affichage et « tirer pour actualiser » y échappent.
+- **ESPN pour le direct** : mesuré pendant un match, pas plus rapide que la LNH dans l'ensemble. Écarté.
 - **Source du direct** : le fil `play-by-play` seul. Il est apparu aussi vite que les autres points d'accès et
   contient tout ce qu'il faut pour les alertes.
 - **Reconnaître un but** : par son numéro d'événement, puis par équipe, période et heure à 15 secondes près, car
   l'API renumérote et corrige. Un but sans marqueur dont le pointage n'a pas bougé est une ébauche : on attend.
+- **But annoncé d'après le score** : la LNH change parfois le score un relevé avant de publier le but. L'alerte part dès le
+  changement de score, sans marqueur; le détail remplace ensuite la même notification sans sonner. Si le score revient en
+  arrière, il faut deux relevés avant d'annoncer un but refusé. Jamais pendant les tirs de barrage.
 - **SDK** : minimum 26, cible 37, compilation 37.2 (exigée par les bibliothèques stables actuelles).
 
 ## Règles Android qui ont orienté le suivi en direct

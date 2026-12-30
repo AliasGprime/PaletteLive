@@ -99,7 +99,10 @@ class AlertTexts(private val res: Resources, private val labels: Labels) {
             text = listOfNotNull(
                 labels.scorer(goal),
                 assists,
-                listOfNotNull(res.getString(R.string.alert_goal_when, labels.period(goal.period), goal.time), labels.goalNote(goal))
+                listOfNotNull(
+                    if (goal.time.isBlank()) labels.period(goal.period) else res.getString(R.string.alert_goal_when, labels.period(goal.period), goal.time),
+                    labels.goalNote(goal),
+                )
                     .joinToString(" · "),
             ).joinToString("\n"),
             gameId = game.id,

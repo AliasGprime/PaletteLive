@@ -49,7 +49,7 @@ object AlertEngine {
             val baseline = TrackState(
                 gameId = game.id,
                 started = true,
-                goals = feed.goals.map { KnownGoal(keyOf(it), it) },
+                goals = feed.goals.map { KnownGoal(keyOf(it), it) }.let { it + earlyGoals(it, feed) },
                 finalSignature = if (game.phase == GamePhase.FINAL) signature(game) else null,
             )
             return baseline to emptyList()
@@ -91,6 +91,12 @@ object AlertEngine {
             known.indices.firstOrNull { it !in matched && looksLikeSameGoal(known[it].goal, goal) }
                 ?.let { pairs[goal] = it; matched += it }
         }
+        // Le détail d'un but déjà annoncé d'après le score.
+        for (goal in feed.goals) {
+            if (goal in pairs || !isOfficial(goal, feed)) continue
+            known.indices.firstOrNull { it !in matched && known[it].goal.isEarly && known[it].goal.team == goal.team }
+                ?.let { pairs[goal] = it; matched += it }
+        }
 
         for (goal in feed.goals) {
             val index = pairs[goal]
@@ -115,8 +121,16 @@ object AlertEngine {
         for (i in result.indices) {
             val entry = result[i]
             if (i in matched || entry.cancelled) continue
-            val missing = entry.missing + 1
             val official = game.side(entry.goal.team)?.score
+            if (entry.goal.isEarly) {
+                // Le score porte encore ce but : on attend son détail. Sinon, il faut deux relevés pour l'annuler.
+                val active = result.count { it.goal.team == entry.goal.team && !it.cancelled }
+                val gone = if (official != null && official < active) entry.missing + 1 else 0
+                result[i] = entry.copy(cancelled = gone >= 2, missing = gone)
+                if (gone >= 2) actions += AlertAction.GoalCancelled(entry.key, entry.goal, game, reason(entry.goal, feed))
+                continue
+            }
+            val missing = entry.missing + 1
             val listed = feed.goals.count { it.team == entry.goal.team }
             val confirmed = official != null && game.period?.type != PeriodType.SO && official <= listed
             if (confirmed || missing >= 2) {
@@ -126,8 +140,41 @@ object AlertEngine {
                 result[i] = entry.copy(missing = missing)
             }
         }
+        for (early in earlyGoals(result, feed)) {
+            result += early
+            actions += AlertAction.GoalScored(early.key, early.goal, game)
+        }
         return result
     }
+
+    /**
+     * La LNH change souvent le score un relevé avant de publier le but. On l'annonce tout de suite, sans marqueur;
+     * le détail remplacera ensuite la même notification en silence.
+     */
+    private fun earlyGoals(known: List<KnownGoal>, feed: GameFeed): List<KnownGoal> {
+        val game = feed.game
+        val period = game.period ?: return emptyList()
+        // En tirs de barrage, le score compte aussi le but gagnant, qui n'est pas un vrai but.
+        if (!game.phase.isLive || period.type == PeriodType.SO) return emptyList()
+        return listOf(game.away, game.home).flatMapIndexed { side, it ->
+            val team = it.team.abbrev
+            val official = it.score ?: return@flatMapIndexed emptyList()
+            // Un but annulé qui semble revenir : son détail tranchera.
+            if (known.any { k -> k.cancelled && k.goal.team == team }) return@flatMapIndexed emptyList()
+            val counted = known.count { k -> k.goal.team == team }
+            (counted + 1..official).map { number ->
+                val goal = Goal(
+                    eventId = -(side * 100 + number), period = period, time = "", team = team,
+                    scorerId = null, scorer = null, scorerTotal = null,
+                    homeScore = if (side == 1) number else game.home.score ?: 0,
+                    awayScore = if (side == 0) number else game.away.score ?: 0,
+                )
+                KnownGoal(uniqueKey(goal, known), goal)
+            }
+        }
+    }
+
+    private val Goal.isEarly get() = eventId < 0
 
     /**
      * L'API publie parfois une ébauche de but, sans marqueur et avant de changer le score, puis la

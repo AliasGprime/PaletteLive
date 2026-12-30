@@ -41,7 +41,7 @@ L'image d'émulateur Android 17 plante quand on quitte une application : employe
 
 - Le nom affiché n'existe que dans `res/values/app_name.xml`. Tout texte visible est dans les ressources.
 - Ne jamais inventer un point d'accès, un champ ou une donnée. Appeler la source, garder un échantillon, noter dans `docs/SOURCES.md`.
-- Pendant un match, au plus un appel automatique à l'API aux 20 s. Ne pas recharger un match terminé.
+- Pendant un match, le fil est relu dès que la LNH renouvelle sa réponse (environ 20 s, jamais moins de 10 s); en arrière-plan, rien d'autre. À l'écran, les autres données se partagent un appel aux 20 s. Ne pas recharger un match terminé.
 - Aucun logo, photo ou police de la LNH ou des équipes dans le dépôt, l'APK ou les captures.
 - Aucune clé, aucun mot de passe dans le dépôt. La clé de signature est hors du projet.
 - Pas de serveur, compte, publicité, pistage ni clé d'API.
