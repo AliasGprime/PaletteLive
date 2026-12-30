@@ -8,6 +8,7 @@ import androidx.core.content.getSystemService
 import androidx.glance.appwidget.updateAll
 import io.github.aliasgprime.palettelive.data.Repository
 import io.github.aliasgprime.palettelive.data.store.SettingsStore
+import io.github.aliasgprime.palettelive.logic.runningClock
 import io.github.aliasgprime.palettelive.logic.widgetWindow
 import io.github.aliasgprime.palettelive.model.*
 import io.github.aliasgprime.palettelive.ui.Labels
@@ -33,6 +34,9 @@ data class WidgetModel(
     val homeScore: Int? = null,
     /** Heure de la mise au jeu, ou période et temps. */
     val status: String = "",
+    /** Si le temps défile : `%s` est remplacé par le temps qui reste avant `deadline`. */
+    val runningStatus: String? = null,
+    val deadline: Long? = null,
     val detail: String? = null,
     val hidden: Boolean = false,
     val updatedAt: Long? = null,
@@ -79,9 +83,16 @@ class WidgetUpdater(
     }
 
     /** Relevé en direct, ou `null` quand le suivi s'arrête. */
-    suspend fun publish(game: Game?) {
-        live = game?.let { it to clock() }
+    suspend fun publish(game: Game?, at: Long = clock()) {
+        live = game?.let { it to at }
         refresh()
+    }
+
+    /** Appelé régulièrement par le suivi : arrête le chronomètre avant zéro, ou si la LNH ne répond plus. */
+    suspend fun checkClock() {
+        val deadline = _model.value.deadline ?: return
+        val (game, at) = live ?: return
+        if (runningClock(game, at, clock(), deadline).deadline == null) show()
     }
 
     suspend fun refresh() {
@@ -118,7 +129,13 @@ class WidgetUpdater(
         if (tracked != null) {
             val (game, at) = tracked
             if (!game.phase.isLive && !game.phase.isAhead) return HIDDEN
-            return of(game, at, hidesScore(game, current))
+            val hidden = hidesScore(game, current)
+            // Le temps ne défile que pendant le suivi, qui peut l'arrêter.
+            val run = runningClock(game, at, now, _model.value.deadline)
+            val model = of(run.game, at, hidden)
+            if (run.deadline == null || hidden) return model
+            val clock = game.clock ?: return model
+            return model.copy(deadline = run.deadline, runningStatus = labels.stateWithClock(game.copy(clock = clock.copy(remaining = "%s"))))
         }
         if (games == null) return WidgetModel()
         val at = resource.state.value.fetchedAt

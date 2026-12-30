@@ -2,6 +2,9 @@ package io.github.aliasgprime.palettelive.widget
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.os.SystemClock
+import android.util.TypedValue
+import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -19,6 +22,7 @@ import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
+import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
@@ -160,10 +164,27 @@ private fun Match(model: WidgetModel) {
             TeamMark(model.home, model.homeLogo, logo, code)
         }
         val status = if (model.hidden) context.getString(R.string.score_hidden) else model.status
-        Text(status, style = text(if (wide) (if (tall) 18f else 15f) else 14f, White, center = true), maxLines = 2)
+        val size = if (wide) (if (tall) 18f else 15f) else 14f
+        if (model.deadline != null && model.runningStatus != null) {
+            RunningStatus(model.runningStatus, model.deadline, size)
+        } else {
+            Text(status, style = text(size, White, center = true), maxLines = 2)
+        }
         if (wide && model.detail != null) Text(model.detail, style = text(12f, Muted), maxLines = 1)
         if (updated != null) Text(updated, style = text(11f, Muted, center = true), maxLines = 1)
     }
+}
+
+/** Android fait descendre ce chronomètre lui-même : ni réveil ni mise à jour du widget. */
+@Composable
+private fun RunningStatus(format: String, deadline: Long, size: Float) {
+    val views = RemoteViews(LocalContext.current.packageName, R.layout.widget_clock)
+    val base = SystemClock.elapsedRealtime() + deadline - System.currentTimeMillis()
+    views.setChronometerCountDown(R.id.widget_clock, true)
+    views.setChronometer(R.id.widget_clock, base, format, true)
+    views.setTextViewTextSize(R.id.widget_clock, TypedValue.COMPLEX_UNIT_SP, size)
+    // Sans cette précision, la vue prendrait toute la hauteur libre.
+    AndroidRemoteViews(views, GlanceModifier.wrapContentSize())
 }
 
 /** Logo de l'équipe ou, à défaut, son code. Le widget entier porte déjà une description pour TalkBack. */

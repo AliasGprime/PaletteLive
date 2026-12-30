@@ -1,6 +1,7 @@
 package io.github.aliasgprime.palettelive
 
 import io.github.aliasgprime.palettelive.logic.ClockTicker
+import io.github.aliasgprime.palettelive.logic.runningClock
 import io.github.aliasgprime.palettelive.model.*
 import org.junit.Assert.*
 import org.junit.Test
@@ -56,6 +57,37 @@ class ClockTickerTest {
         assertEquals("01:00", ClockTicker().at(pp, 10_000).powerPlay!!.remaining)
         assertEquals("00:00", ClockTicker().at(pp.copy(powerPlay = pp.powerPlay!!.copy(remaining = "00:05")), 10_000).powerPlay!!.remaining)
         assertNull(ClockTicker().at(pp.copy(powerPlay = pp.powerPlay!!.copy(remaining = null)), 10_000).powerPlay!!.remaining)
+    }
+
+    @Test
+    fun widgetClockHasTheSameRules() {
+        val at = 1_000_000L
+        assertEquals(at + 600_000, runningClock(live(600), at, at + 5_000, null).deadline)
+        // Un petit écart garde l'échéance affichée; un vrai la replace.
+        assertEquals(at + 600_000, runningClock(live(583), at + 20_000, at + 20_000, at + 600_000).deadline)
+        assertEquals(at + 610_000, runningClock(live(590), at + 20_000, at + 20_000, at + 600_000).deadline)
+        assertEquals(at + 595_000, runningClock(live(575), at + 20_000, at + 20_000, at + 600_000).deadline)
+        // Arrêt de jeu : le temps officiel, immobile.
+        val stopped = runningClock(live(592, running = false), at, at, at + 600_000)
+        assertNull(stopped.deadline)
+        assertEquals("09:52", stopped.game.clock!!.remaining)
+        assertNotNull(runningClock(live(285, running = false, phase = GamePhase.INTERMISSION), at, at + 60_000, null).deadline)
+    }
+
+    @Test
+    fun widgetClockStopsBeforeZeroAndWithoutNews() {
+        val at = 1_000_000L
+        val end = runningClock(live(12), at, at + 10_000, null)
+        assertNull(end.deadline)
+        assertEquals("00:01", end.game.clock!!.remaining)
+        val silent = runningClock(live(600), at, at + 200_000, null)
+        assertNull(silent.deadline)
+        assertEquals("09:15", silent.game.clock!!.remaining)
+        assertEquals("00:01", runningClock(live(30), at, at + 200_000, null).game.clock!!.remaining)
+        assertNull(runningClock(live(600).copy(id = -5), at, at, null).deadline)
+        assertNull(runningClock(live(0), at, at, null).deadline)
+        assertNull(runningClock(live(300).copy(period = base.period!!.copy(type = PeriodType.SO)), at, at, null).deadline)
+        assertNull(runningClock(live(100, phase = GamePhase.FINAL), at, at, null).deadline)
     }
 
     @Test
